@@ -19,7 +19,7 @@ public class AttackFeedbackDispatcher : MonoBehaviour
     [SerializeField] private CameraShakeProfileSO hitShakeProfile;
 
     [Header("Direction Alternation")]
-    [Tooltip("Chain index çift ise sağa, tek ise sola shake. " +
+    [Tooltip("Her vuruşta sırayla sola ve sağa shake. " +
              "İstemiyorsan false yap — her hit aynı yön.")]
     [SerializeField] private bool alternateDirection = true;
 
@@ -33,34 +33,33 @@ public class AttackFeedbackDispatcher : MonoBehaviour
             Debug.LogError("AttackFeedbackDispatcher: CameraShaker bağlanmamış!", this);
     }
 
+    private bool nextShakeIsRight; // chain'in ilk vuruşu sola
+
     private void OnEnable()
     {
-        if (chainTracker != null)
-            chainTracker.OnChainIndexChanged += HandleHitLanded;
+        if (chainTracker == null) return;
+        chainTracker.OnChainIndexChanged += HandleHitLanded;
+        chainTracker.OnChainReset += HandleChainReset;
     }
 
     private void OnDisable()
     {
-        if (chainTracker != null)
-            chainTracker.OnChainIndexChanged -= HandleHitLanded;
+        if (chainTracker == null) return;
+        chainTracker.OnChainIndexChanged -= HandleHitLanded;
+        chainTracker.OnChainReset -= HandleChainReset;
     }
+
+    private void HandleChainReset() => nextShakeIsRight = false;
 
     private void HandleHitLanded(int chainIndex)
     {
         if (hitShakeProfile == null || cameraShaker == null) return;
 
-        // Chain index'e göre yön belirle
-        // Not: HandleHitLanded, AttackChainTracker.HandleHitLanded'dan önce mi sonra mı çalışır?
-        // Event subscription sırasına bağlı. Güvenli olmak için chain index +1 varsayabiliriz
-        // ama en temizi: bu dispatcher event'i dinlerken chain zaten güncellenmiş olmalı.
-        int chainIdx = chainIndex;
-
-        float direction = alternateDirection
-            ? ((chainIdx % 2 == 0) ? 1f : -1f) // çift → sağ, tek → sol
-            : 1f;
+        // Yönü chain index'ten çıkarmıyoruz: chain 3 adım olduğu için finisher ve
+        // ardından gelen ilk vuruş aynı yöne denk gelirdi.
+        float direction = !alternateDirection || nextShakeIsRight ? 1f : -1f;
+        nextShakeIsRight = !nextShakeIsRight;
 
         cameraShaker.Shake(hitShakeProfile, direction);
     }
-
-
 }

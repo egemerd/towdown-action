@@ -1,4 +1,4 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 using DG.Tweening;  
 using System;
 
@@ -17,19 +17,19 @@ public class WallBounceEffect : MonoBehaviour
 
     public void BounceEffect()
     {
-        // Önceki tween'leri temizle ve reset
+        // Ã–nceki tween'leri temizle ve reset
         transform.DOKill();
         transform.localScale = originalScale;
         transform.localPosition = originalPosition;
 
-        // Þimdi yeni tween'i baþlat
+        // Åžimdi yeni tween'i baÅŸlat
         transform.DOPunchScale(config.bounceForce, config.bounceDuration, config.bounceVibrato, config.randomness);
         transform.DOShakePosition(config.positionDuration, config.positionForce, config.positionVibrato, config.positionRandomness);
     }
 
     private void OnDisable()
     {
-        // Obje disable olursa tween takýlý kalmasýn
+        // Obje disable olursa tween takÄ±lÄ± kalmasÄ±n
         transform.DOKill();
         transform.localScale = originalScale;
         transform.localPosition = originalPosition;

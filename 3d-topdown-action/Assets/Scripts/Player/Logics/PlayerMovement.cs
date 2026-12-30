@@ -1,117 +1,86 @@
 ﻿using UnityEngine;
 using UnityEngine.InputSystem;
 
+[RequireComponent(typeof(CharacterStats), typeof(CharacterStateController))]
 public class PlayerMovement : MonoBehaviour
 {
     [Header("Config")]
     [SerializeField] private PlayerMoveConfigSO config;
 
     [Header("References")]
-    [SerializeField] private Transform enemy;
-    [Tooltip("Squash/tilt için ölçeklenecek/döndürülecek visual child. Boş bırakırsan bu transform kullanılır.")]
+    [Tooltip("Tilt için döndürülecek visual child. Boş bırakırsan bu transform kullanılır.")]
     [SerializeField] private Transform visualRoot;
 
-    
     // Cached components
-    private PlayerInput playerInput;
+    private InputAction moveAction;
     private CharacterController characterController;
+    private PlayerAttack playerAttack;
+    private PlayerFacing playerFacing;
+    private CharacterStats stats;
+    private CharacterStateController state;
 
-    // Input
+    // Movement state
     private Vector2 moveInput;
-
-    // Movement state — MoveState bunlara erişebilsin diye public getter'lar
     private Vector3 currentVelocity;   // XZ düzleminde smoothed velocity
     private float verticalVelocity;    // gravity için
-    private Vector3 baseScale;
     private float currentLean;         // derece cinsinden
 
-    // Was moving last frame? (start/stop trigger'ları için)
-    private bool wasMovingLastFrame;
-
-    // Squash coroutine handle
-    private Coroutine squashRoutine;
-
-    // State machine
-    private IState currentState;
-
-    // Public accessors (state'lerin ihtiyacı olabilir)
     public Vector2 MoveInput => moveInput;
     public Vector3 CurrentVelocity => currentVelocity;
     public PlayerMoveConfigSO Config => config;
-    
-    private PlayerAttack playerAttack;
-    private PlayerFacing playerFacing;
 
     private void Awake()
     {
-        playerInput = GetComponent<PlayerInput>();
+        moveAction = GetComponent<PlayerInput>().actions["Movement"];
         characterController = GetComponent<CharacterController>();
         playerAttack = GetComponent<PlayerAttack>();
         playerFacing = GetComponent<PlayerFacing>();
-        
+        stats = GetComponent<CharacterStats>();
+        state = GetComponent<CharacterStateController>();
 
         if (visualRoot == null) visualRoot = transform;
-        baseScale = visualRoot.localScale;
-    }
-
-    private void Start()
-    {
-        ChangeState(new IdleState());
     }
 
     private void Update()
     {
-        moveInput = playerInput.actions["Movement"].ReadValue<Vector2>();
-        bool isMoving = moveInput.sqrMagnitude > 0.01f;
+        moveInput = moveAction.ReadValue<Vector2>();
 
+        // Dash karakteri kendi taşır
+        if (state.Current == CharacterState.Dashing) return;
 
-        wasMovingLastFrame = isMoving;
-
-        if (playerAttack.CurrentState == AttackState.Windup || playerAttack.CurrentState == AttackState.Active)
-        {
-            // Attack sırasında hareket %30 azalt
-            currentVelocity *= config.attackVelocityDecrease;
-        }
-
-        // State transition
-        if (isMoving) ChangeState(new MoveState());
-        else ChangeState(new IdleState());
-
-        currentState.UpdateState(this);
-
-        // Bu sürekli çalışmalı — state'ten bağımsız
+        UpdateHorizontalVelocity();
         ApplyGravityAndMove();
         UpdateFacingAndLean();
     }
 
     /// <summary>
-    /// MoveState bunu çağırır. Sadece target velocity'yi acceleration ile smoothly hedefine yaklaştırır.
+    /// Velocity'yi hedef hıza smooth şekilde yaklaştırır.
     /// Asıl CharacterController.Move çağrısı ApplyGravityAndMove'da tek noktadan yapılır.
     /// </summary>
-    public void UpdateHorizontalVelocity()
+    private void UpdateHorizontalVelocity()
     {
         Vector3 target = new Vector3(moveInput.x, 0f, moveInput.y);
         if (target.sqrMagnitude > 1f) target.Normalize(); // diagonal clamp
-        target *= config.moveSpeed;
 
-        // Hedef sıfır değilse hızlanıyor, sıfırsa yavaşlıyor
-        float smoothTime = target.sqrMagnitude > 0.01f
+        bool controllable = state.Current != CharacterState.Stunned && !state.IsDead;
+        if (!controllable) target = Vector3.zero;
+        target *= stats.Evaluate(StatType.MoveSpeed, config.moveSpeed);
+        if (IsSlowedByAction) target *= config.attackMoveSpeedMultiplier;
+
+        // Hızlanırken ve savuruş sırasında çabuk tepki ver, serbestken tuş bırakılınca kayarak dur
+        float smoothTime = target.sqrMagnitude > 0.01f || IsSlowedByAction
             ? config.accelerationTime
             : config.decelerationTime;
 
-        // SmoothDamp yerine basit lerp — daha predictable
+        // SmoothDamp yerine exponential lerp — framerate'ten bağımsız
         float t = 1f - Mathf.Exp(-Time.deltaTime / Mathf.Max(0.0001f, smoothTime));
         currentVelocity = Vector3.Lerp(currentVelocity, target, t);
     }
 
-    /// <summary>
-    /// IdleState çağırır. Hedef sıfır, deceleration ile durur.
-    /// </summary>
-    public void DecelerateToStop()
-    {
-        float t = 1f - Mathf.Exp(-Time.deltaTime / Mathf.Max(0.0001f, config.decelerationTime));
-        currentVelocity = Vector3.Lerp(currentVelocity, Vector3.zero, t);
-    }
+    private bool IsSlowedByAction =>
+        state.Current == CharacterState.UsingSkill ||
+        (playerAttack != null &&
+         (playerAttack.CurrentState == AttackState.Windup || playerAttack.CurrentState == AttackState.Active));
 
     private void ApplyGravityAndMove()
     {
@@ -125,11 +94,9 @@ public class PlayerMovement : MonoBehaviour
         characterController.Move(delta);
     }
 
+    /// <summary>Dash gibi hareketi geçici olarak devralan sistemler bitişte hızı buradan devreder.</summary>
     public void SetVelocity(Vector3 velocity)
     {
-        // 'currentVelocity' senin internal field'ının adı ne ise onu set et.
-        // Muhtemelen şu an private bir field, `SerializeField` veya direkt public API 
-        // ile set edilebilir hale getir.
         currentVelocity = velocity;
         currentVelocity.y = 0f;
     }
@@ -150,17 +117,5 @@ public class PlayerMovement : MonoBehaviour
             1f - Mathf.Exp(-config.leanSmoothing * Time.deltaTime));
 
         visualRoot.localRotation = Quaternion.Euler(currentLean, 0f, 0f);
-    }
-
-    
-
-    private void ChangeState(IState newState)
-    {
-        // Aynı state'e tekrar geçme — GC ve gereksiz Enter/Exit yaratır
-        if (currentState != null && currentState.GetType() == newState.GetType()) return;
-
-        currentState?.ExitState();
-        currentState = newState;
-        currentState.EnterState();
     }
 }

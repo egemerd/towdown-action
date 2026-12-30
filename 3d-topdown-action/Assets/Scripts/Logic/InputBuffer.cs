@@ -1,36 +1,36 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 /// <summary>
-/// Belirli bir input'un son ne zaman verildiğini takip eder.
-/// Sistem input'u anında tüketemediğinde (attack recovery'de vs.) input kaybolmasın
-/// diye kısa bir "hafıza" penceresi tutar.
+/// Belirli bir input'un son ne zaman verildiÄŸini takip eder.
+/// Sistem input'u anÄ±nda tÃ¼ketemediÄŸinde (attack recovery'de vs.) input kaybolmasÄ±n
+/// diye kÄ±sa bir "hafÄ±za" penceresi tutar.
 ///
-/// Kullanım:
-///   1. Buffer.RegisterInput() — oyuncu input verdiğinde çağır
-///   2. Buffer.HasBufferedInput — sonra kontrol et
-///   3. Buffer.ConsumeInput() — input'u işlediğinde tüket, tekrar tetiklenmesin
+/// KullanÄ±m:
+///   1. Buffer.RegisterInput() â€” oyuncu input verdiÄŸinde Ã§aÄŸÄ±r
+///   2. Buffer.HasBufferedInput â€” sonra kontrol et
+///   3. Buffer.ConsumeInput() â€” input'u iÅŸlediÄŸinde tÃ¼ket, tekrar tetiklenmesin
 /// </summary>
 [System.Serializable]
 public class InputBuffer
 {
-    [Tooltip("Input'un buffer'da ne kadar süre kalacağı (saniye)")]
+    [Tooltip("Input'un buffer'da ne kadar sÃ¼re kalacaÄŸÄ± (saniye)")]
     [SerializeField] private float bufferDuration = 0.15f;
 
     private float bufferedUntil = -1f;
 
     /// <summary>
-    /// Şu an buffer'da geçerli bir input var mı?
-    /// Time.time buffer'ın expire süresinden küçükse evet.
+    /// Åu an buffer'da geÃ§erli bir input var mÄ±?
+    /// Time.time buffer'Ä±n expire sÃ¼resinden kÃ¼Ã§Ã¼kse evet.
     /// </summary>
     public bool HasBufferedInput => Time.time <= bufferedUntil;
 
     /// <summary>
-    /// Kaç saniye önce input verildi. Debug/log için kullanışlı.
+    /// KaÃ§ saniye Ã¶nce input verildi. Debug/log iÃ§in kullanÄ±ÅŸlÄ±.
     /// </summary>
     public float TimeSinceInput => bufferedUntil - Time.time - bufferDuration + (Time.time);
 
     /// <summary>
-    /// Yeni bir input'u buffer'a kaydet. Süre başlar.
+    /// Yeni bir input'u buffer'a kaydet. SÃ¼re baÅŸlar.
     /// </summary>
     public void RegisterInput()
     {
@@ -38,7 +38,7 @@ public class InputBuffer
     }
 
     /// <summary>
-    /// Buffered input'u tüket. Aynı input tekrar tekrar tetiklenmesin diye.
+    /// Buffered input'u tÃ¼ket. AynÄ± input tekrar tekrar tetiklenmesin diye.
     /// </summary>
     public void ConsumeInput()
     {
@@ -46,10 +46,10 @@ public class InputBuffer
     }
 
     /// <summary>
-    /// Buffer'ı temizle (ölüm, cutscene vs.)
+    /// Buffer'Ä± temizle (Ã¶lÃ¼m, cutscene vs.)
     /// </summary>
     public void Clear()
     {
         bufferedUntil = -1f;
     }
-}
+}

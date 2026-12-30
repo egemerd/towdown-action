@@ -16,6 +16,6 @@ MonoBehaviour:
   timeStopDuration: 0.08
   shakeMagnitude: 0.3
   shakeDuration: 0.15
-  flashColor: {r: 1, g: 1, b: 1, a: 1}
+  flashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
   flashHoldDuration: 0.05
   flashFadeDuration: 0.1

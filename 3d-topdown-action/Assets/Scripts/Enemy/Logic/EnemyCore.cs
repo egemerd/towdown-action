@@ -1,52 +1,54 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class EnemyCore : MonoBehaviour
 {
     [Header("Feedback")]
-    [Tooltip("Default hit feedback profile. Attack'in kendi profile'� override edebilir.")]
+    [Tooltip("Default hit feedback profile. Attack'in kendi profile'ı override edebilir.")]
     [SerializeField] private HitFeedbackProfileSO defaultHitFeedback;
 
-    [Header("Knockback")]
-    [Tooltip("Knockback s�resi. HitInfo.knockbackForce ile birlikte uygulan�r.")]
-    [SerializeField] private float knockbackDuration = 0.2f;
+    private EnemyHealth enemyHealth;
+    private EnemyKnockback enemyKnockback;
+    private EnemyHitFlash hitFlash;
+    private EnemySquash enemySquash;
+    private CharacterStats stats;
 
-    EnemyHealth enemyHealth;
-    EnemyMovement enemyMovement;
-    EnemyKnockback enemyKnockback;
-    EnemyHitFlash hitFlash;
-    EnemySquash enemySquash;
+    // Duvara çarpma, enemy'yi savuran son vuruşun sahibine yazılır
+    private CombatEvents lastInstigator;
 
     private void Awake()
     {
         enemyHealth = GetComponent<EnemyHealth>();
-        enemyMovement = GetComponent<EnemyMovement>();
         enemyKnockback = GetComponent<EnemyKnockback>();
         hitFlash = GetComponent<EnemyHitFlash>();
-        enemyKnockback = GetComponent<EnemyKnockback>();
         enemySquash = GetComponent<EnemySquash>();
+        stats = GetComponent<CharacterStats>();
     }
 
     private void OnEnable()
     {
         enemyHealth.OnDied += HandleDeath;
         enemyHealth.OnDamageTaken += HandleDamageTaken; 
+        if (enemyKnockback != null) enemyKnockback.OnWallHit += HandleWallHit;
     }
 
     private void OnDisable()
     {
         enemyHealth.OnDied -= HandleDeath;  
         enemyHealth.OnDamageTaken -= HandleDamageTaken;
+        if (enemyKnockback != null) enemyKnockback.OnWallHit -= HandleWallHit;
     }
 
     private void HandleDamageTaken(HitInfo info)
     {
+        if (info.instigator != null) lastInstigator = info.instigator;
+
         // 1. Knockback uygula
-        if (enemyKnockback != null && info.knockbackForce > 0f)
+        float knockbackForce = info.knockbackForce * stats.Evaluate(StatType.KnockbackTaken, 1f);
+        if (enemyKnockback != null && knockbackForce > 0f)
         {
-            Vector3 force = info.hitDirection * info.knockbackForce;
+            Vector3 force = info.hitDirection * knockbackForce;
             force.y = 0f; // top-down: sadece XZ
             enemyKnockback.ApplyForce(force, info.knockbackConfig);
-            //Debug.Log($"Applied knockback with force {force} and config {info.knockbackConfig}");
         }
 
         // 2. Hit flash tetikle
@@ -61,9 +63,14 @@ public class EnemyCore : MonoBehaviour
             GameFeelController.Instance.TriggerHitFeedback(defaultHitFeedback);
     }
 
-    void HandleDeath()
+    private void HandleWallHit(WallHitContext context)
+    {
+        if (lastInstigator != null)
+            lastInstigator.RaiseWallSlam(new WallSlamInfo(enemyHealth, context));
+    }
+
+    private void HandleDeath()
     {
         Destroy(gameObject, 0.5f);
     }
-
 }

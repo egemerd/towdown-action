@@ -1,6 +1,5 @@
-using UnityEngine;
-
+﻿/// <summary>Duvardan sekebilen karakterler.</summary>
 public interface IBounceable 
 {
-    void Bounce(Vector3 hitPoint);
+    void Bounce(WallHitContext hit, EnemyBounceConfigSO config);
 }

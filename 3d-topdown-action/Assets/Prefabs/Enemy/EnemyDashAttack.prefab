@@ -257,6 +257,9 @@ GameObject:
   - component: {fileID: 2764530086549829630}
   - component: {fileID: 141689532040734456}
   - component: {fileID: 4292251052340048476}
+  - component: {fileID: 3195450660265833078}
+  - component: {fileID: 3198152590988607573}
+  - component: {fileID: 5613000841907385833}
   m_Layer: 14
   m_Name: EnemyDashAttack
   m_TagString: Untagged
@@ -327,6 +330,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fb5138a529620914fb53a599a070afaa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
+  maxHealth: 100
 --- !u!114 &4657268873758053898
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -340,7 +344,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyCore
   defaultHitFeedback: {fileID: 11400000, guid: e5cad2b339db0b644aff475eff1ea953, type: 2}
-  knockbackDuration: 0.2
 --- !u!114 &7473081446025847363
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -369,10 +372,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyKnockback
   config: {fileID: 11400000, guid: aa1e593557917924aa8c0959b5b3cf26, type: 2}
   resumeKnockbackConfig: {fileID: 11400000, guid: c7879fc8bb71dfa45bf2af6c9dbb76a2, type: 2}
-  wallLayer:
-    serializedVersion: 2
-    m_Bits: 512
-  wallCastRadius: 0.62
   knockbackThreshold: 3
 --- !u!114 &111629336710254786
 MonoBehaviour:
@@ -427,7 +426,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 21ec9d56ccd4a584dbfcef3643620fa8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyBounce
-  config: {fileID: 11400000, guid: 499f24b0192b87042b17968a9291bdd6, type: 2}
 --- !u!114 &4292251052340048476
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -443,3 +441,45 @@ MonoBehaviour:
   config: {fileID: 11400000, guid: 09c2d937e6a129641b1c57b929c024ab, type: 2}
   enemyRenderer: {fileID: 5917415725281908732}
   shakeRoot: {fileID: 3134317870249793246}
+--- !u!114 &3195450660265833078
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7994196203604424904}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e26e864945eccd640af9431d1eb6dbc3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyMotor
+  wallLayer:
+    serializedVersion: 2
+    m_Bits: 512
+  radius: 0.62
+--- !u!114 &3198152590988607573
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7994196203604424904}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30f2ac7accc98fa4193d52359c8bc549, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterStats
+  startingModifiers: []
+--- !u!114 &5613000841907385833
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7994196203604424904}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8699e9efb53aead49b78518fe3d2cda9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterStateController
+  current: 0

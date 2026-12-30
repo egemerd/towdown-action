@@ -8,84 +8,51 @@
 ///   - Index 2 = 3. hit (finisher, eğer maxChainIndex = 3 ise)
 ///
 /// Array uzunluğu maxChainIndex kadar olmalı. Kısa kalırsa son değer kullanılır.
-/// Sadece knockback yeterli değilse ilerde damage, hitstop vs. eklenebilir.
 /// </summary>
 [CreateAssetMenu(fileName = "ChainMultiplierProfile", menuName = "Combat/Chain Multiplier Profile", order = 8)]
 public class ChainMultiplierProfileSO : ScriptableObject
 {
     [Header("— Knockback —")]
-    [Tooltip("Her chain step için knockback çarpanı. " +
-             "1.0 = normal, 2.0 = iki katı, vs. Son eleman finisher çarpanı olur.")]
-    public float[] knockbackMultipliers = new float[] { 1f, 1f, 3f };
-
-    [Header("— Knockback Config (ileride) —")]
+    [Tooltip("Her chain step'in knockback profili. Son eleman ağır (finisher) knockback'tir. " +
+             "Gücü profilin speedMultiplier'ı belirler.")]
     public EnemyKnockbackConfigSO[] knockbackConfigs;
 
-    [Header("— Damage (ileride kullanılabilir) —")]
-    [Tooltip("Chain step'e göre damage çarpanı. Şimdi kullanılmıyor, ileride eklenir.")]
+    [Header("— Damage —")]
+    [Tooltip("Chain step'e göre damage çarpanı.")]
     public float[] damageMultipliers = new float[] { 1f, 1f, 1.5f };
 
     [Header("— Hit Feel (ileride) —")]
-    [Tooltip("Chain step'e göre hitstop süresi çarpanı.")]
+    [Tooltip("Chain step'e göre hitstop süresi çarpanı. Şimdi kullanılmıyor.")]
     public float[] hitStopMultipliers = new float[] { 1f, 1f, 2f };
 
-    [Tooltip("Chain step'e göre shake şiddeti çarpanı.")]
+    [Tooltip("Chain step'e göre shake şiddeti çarpanı. Şimdi kullanılmıyor.")]
     public float[] shakeMagnitudeMultipliers = new float[] { 1f, 1f, 1.5f };
 
-    /// <summary>
-    /// Verilen chain index için knockback çarpanı döner.
-    /// Chain index 1-tabanlı (ilk hit = 1).
-    /// Array'in dışına çıkarsa son değer döner (safe fallback).
-    /// </summary>
-    public float GetKnockbackMultiplier(int chainIndex)
-    {
-        return GetMultiplierAt(knockbackMultipliers, chainIndex);
-    }
+    private bool HasKnockbackConfigs => knockbackConfigs != null && knockbackConfigs.Length > 0;
 
- 
+    // Chain index 1 tabanlıdır (ilk hit = 1). Array dışına çıkarsa en yakın eleman döner.
+
     public EnemyKnockbackConfigSO GetKnockbackConfig(int chainIndex)
     {
-        if (knockbackConfigs == null || knockbackConfigs.Length == 0) return null;
-        int arrayIndex = Mathf.Clamp(chainIndex - 1, 0, knockbackConfigs.Length - 1);
-        //Debug.Log($"GetKnockbackConfig: chainIndex={chainIndex}, arrayIndex={arrayIndex}, config={knockbackConfigs[arrayIndex]}");
-        return knockbackConfigs[arrayIndex];
+        if (!HasKnockbackConfigs) return null;
+        return knockbackConfigs[Mathf.Clamp(chainIndex - 1, 0, knockbackConfigs.Length - 1)];
     }
 
-    public EnemyKnockbackConfigSO GetHeavyKnockbackConfig()
-    {
-        float index = knockbackConfigs.Length - 1;
-        return knockbackConfigs[(int)index];
-    }
+    public EnemyKnockbackConfigSO GetHeavyKnockbackConfig() =>
+        HasKnockbackConfigs ? knockbackConfigs[knockbackConfigs.Length - 1] : null;
 
-    public bool IsHeavyKnockback(int chainIndex)
-    {
-        int lastIndex = knockbackConfigs.Length - 1;
-        return (chainIndex - 1) == lastIndex;
-    }
+    public bool IsHeavyKnockback(int chainIndex) =>
+        HasKnockbackConfigs && chainIndex == knockbackConfigs.Length;
 
-    public float GetDamageMultiplier(int chainIndex)
-    {
-        return GetMultiplierAt(damageMultipliers, chainIndex);
-    }
+    public float GetDamageMultiplier(int chainIndex) => GetMultiplierAt(damageMultipliers, chainIndex);
 
-    public float GetHitStopMultiplier(int chainIndex)
-    {
-        return GetMultiplierAt(hitStopMultipliers, chainIndex);
-    }
+    public float GetHitStopMultiplier(int chainIndex) => GetMultiplierAt(hitStopMultipliers, chainIndex);
 
-    public float GetShakeMagnitudeMultiplier(int chainIndex)
-    {
-        return GetMultiplierAt(shakeMagnitudeMultipliers, chainIndex);
-    }
+    public float GetShakeMagnitudeMultiplier(int chainIndex) => GetMultiplierAt(shakeMagnitudeMultipliers, chainIndex);
 
-    private float GetMultiplierAt(float[] array, int chainIndex)
+    private static float GetMultiplierAt(float[] array, int chainIndex)
     {
         if (array == null || array.Length == 0) return 1f;
-
-        // Chain 1-tabanlı → array index için -1
-        int arrayIndex = Mathf.Clamp(chainIndex - 1, 0, array.Length - 1);
-        return array[arrayIndex];
+        return array[Mathf.Clamp(chainIndex - 1, 0, array.Length - 1)];
     }
-
-    
 }

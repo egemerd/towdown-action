@@ -1,17 +1,17 @@
-using System.Collections;
+ï»¿using System.Collections;
 using UnityEngine;
 
 /// <summary>
 /// Kameraya spring-based shake uygular. Position offset, tilt (Z rotation)
-/// ve zoom (FOV veya orthographic size) parametrelerini smooth þekilde animate eder.
+/// ve zoom (FOV veya orthographic size) parametrelerini smooth ÅŸekilde animate eder.
 ///
-/// Direction parametresi ile shake'in yönü kontrol edilebilir (sað/sol).
+/// Direction parametresi ile shake'in yÃ¶nÃ¼ kontrol edilebilir (saÄŸ/sol).
 /// </summary>
 public class CameraShaker : MonoBehaviour
 {
     [Header("Target Camera")]
     [SerializeField] private Camera targetCamera;
-    [Tooltip("Shake uygulanacak transform. Boþsa targetCamera'nýn transform'u kullanýlýr.")]
+    [Tooltip("Shake uygulanacak transform. BoÅŸsa targetCamera'nÄ±n transform'u kullanÄ±lÄ±r.")]
     [SerializeField] private Transform shakeTransform;
 
     // Cached original values
@@ -21,7 +21,7 @@ public class CameraShaker : MonoBehaviour
     private float originalOrthoSize;
     private bool isOrthographic;
 
-    // Runtime — spring state
+    // Runtime â€” spring state
     private Vector3 currentPositionOffset;
     private Vector3 positionVelocity;
     private float currentTiltAngle;
@@ -58,12 +58,12 @@ public class CameraShaker : MonoBehaviour
     {
         if (activeProfile == null)
         {
-            // No active shake — return to rest
+            // No active shake â€” return to rest
             ApplyRestState();
             return;
         }
 
-        // Spring physics — her frame update
+        // Spring physics â€” her frame update
         UpdateSpring(ref currentPositionOffset, ref positionVelocity, Vector3.zero,
                      activeProfile.springStiffness, activeProfile.springDamping);
         UpdateSpring(ref currentTiltAngle, ref tiltVelocity, 0f,
@@ -76,8 +76,8 @@ public class CameraShaker : MonoBehaviour
     }
 
     /// <summary>
-    /// Shake tetikle. Direction multiplier +1 (sað), -1 (sol), 0 (nötr).
-    /// Intensity 0-1 arasý, profile deðerlerinin çarpaný.
+    /// Shake tetikle. Direction multiplier +1 (saÄŸ), -1 (sol), 0 (nÃ¶tr).
+    /// Intensity 0-1 arasÄ±, profile deÄŸerlerinin Ã§arpanÄ±.
     /// </summary>
     public void Shake(CameraShakeProfileSO profile, float directionMultiplier = 1f, float intensity = 1f)
     {
@@ -87,7 +87,7 @@ public class CameraShaker : MonoBehaviour
         this.directionMultiplier = directionMultiplier;
         this.shakeIntensity = intensity;
 
-        // Spring'e "kick" ver — initial impulse
+        // Spring'e "kick" ver â€” initial impulse
         Vector3 kickDirection = new Vector3(directionMultiplier, Random.Range(-0.3f, 0.3f), 0f).normalized;
         positionVelocity += kickDirection * profile.positionMagnitude * intensity * 20f;
         tiltVelocity += profile.tiltAngle * directionMultiplier * intensity * 20f;
@@ -105,8 +105,8 @@ public class CameraShaker : MonoBehaviour
     }
 
     /// <summary>
-    /// Damped spring — mevcut deðer target'a spring physics ile döner.
-    /// Bu yöntem oscillation ve smooth settle saðlar.
+    /// Damped spring â€” mevcut deÄŸer target'a spring physics ile dÃ¶ner.
+    /// Bu yÃ¶ntem oscillation ve smooth settle saÄŸlar.
     /// </summary>
     private void UpdateSpring(ref float current, ref float velocity, float target,
                               float stiffness, float damping)
@@ -149,12 +149,12 @@ public class CameraShaker : MonoBehaviour
 
     private void ApplyRestState()
     {
-        // Rest state'e smoothly dön — spring hala kalaný absorb ediyorsa devam et
+        // Rest state'e smoothly dÃ¶n â€” spring hala kalanÄ± absorb ediyorsa devam et
         if (currentPositionOffset.sqrMagnitude > 0.0001f ||
             Mathf.Abs(currentTiltAngle) > 0.01f ||
             Mathf.Abs(currentZoomOffset) > 0.01f)
         {
-            // Küçük deðerlerde bile spring'i decay ettir
+            // KÃ¼Ã§Ã¼k deÄŸerlerde bile spring'i decay ettir
             currentPositionOffset = Vector3.Lerp(currentPositionOffset, Vector3.zero, 10f * Time.deltaTime);
             currentTiltAngle = Mathf.Lerp(currentTiltAngle, 0f, 10f * Time.deltaTime);
             currentZoomOffset = Mathf.Lerp(currentZoomOffset, 0f, 10f * Time.deltaTime);
@@ -163,7 +163,7 @@ public class CameraShaker : MonoBehaviour
     }
 
     /// <summary>
-    /// Aktif shake'i durdur, kamerayý reset et.
+    /// Aktif shake'i durdur, kamerayÄ± reset et.
     /// </summary>
     public void StopShake()
     {
@@ -182,4 +182,4 @@ public class CameraShaker : MonoBehaviour
             shakeTransform.localRotation = originalLocalRotation;
         }
     }
-}
+}

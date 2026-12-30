@@ -1,34 +1,34 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 /// <summary>
-/// Bir hit landığında tetiklenecek feel efektlerinin tümü.
-/// Farklı attack türleri için farklı profile asset'leri yaratılabilir:
+/// Bir hit landÄ±ÄŸÄ±nda tetiklenecek feel efektlerinin tÃ¼mÃ¼.
+/// FarklÄ± attack tÃ¼rleri iÃ§in farklÄ± profile asset'leri yaratÄ±labilir:
 /// LightHitProfile, HeavyHitProfile, CriticalHitProfile vs.
 /// </summary>
 [CreateAssetMenu(fileName = "HitFeedbackProfile", menuName = "Combat/Hit Feedback Profile", order = 4)]
 public class HitFeedbackProfileSO : ScriptableObject
 {
     [Header("Time Stop")]
-    [Tooltip("Time.timeScale bu değere düşer. 0 = tam duruş, 0.05 = neredeyse duruş.")]
+    [Tooltip("Time.timeScale bu deÄŸere dÃ¼ÅŸer. 0 = tam duruÅŸ, 0.05 = neredeyse duruÅŸ.")]
     [Range(0f, 0.5f)]
     public float timeStopScale = 0.05f;
 
-    [Tooltip("Time stop süresi (unscaled saniye).")]
+    [Tooltip("Time stop sÃ¼resi (unscaled saniye).")]
     [Range(0f, 0.3f)]
     public float timeStopDuration = 0.06f;
 
     [Header("Screen Shake")]
-    [Tooltip("Shake şiddeti. 0 = yok, 0.5 = orta, 1+ = güçlü.")]
+    [Tooltip("Shake ÅŸiddeti. 0 = yok, 0.5 = orta, 1+ = gÃ¼Ã§lÃ¼.")]
     public float shakeMagnitude = 0.3f;
     [Range(0f, 0.5f)]
     public float shakeDuration = 0.15f;
 
     [Header("Enemy Hit Flash")]
     public Color flashColor = Color.white;
-    [Tooltip("Flash zirve süresi (renk tam parlak).")]
+    [Tooltip("Flash zirve sÃ¼resi (renk tam parlak).")]
     [Range(0f, 0.2f)]
     public float flashHoldDuration = 0.05f;
-    [Tooltip("Flash geri sönme süresi.")]
+    [Tooltip("Flash geri sÃ¶nme sÃ¼resi.")]
     [Range(0f, 0.3f)]
     public float flashFadeDuration = 0.1f;
-}
+}

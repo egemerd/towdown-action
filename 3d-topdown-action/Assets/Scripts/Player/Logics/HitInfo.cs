@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 public struct HitInfo
 {
     public float damage;
@@ -7,10 +7,17 @@ public struct HitInfo
     public Vector3 hitPosition;
     public Vector3 hitDirection;
     public float knockbackForce;
-    public float chainIndex;
+    public int chainIndex;
     public bool isKnockedAttack;
+    public bool isCritical;
 
-    public static HitInfo FromAttack(Vector3 source, Vector3 target, float damage, float knockback, EnemyKnockbackConfigSO knockbackConfig, float chainIndex ,bool isKnockedAttack)
+    /// <summary>Vuruşu yapanın event'leri. Enemy saldırılarında null.</summary>
+    public CombatEvents instigator;
+
+    /// <summary>Hasarı bir upgrade efekti mi verdi? True ise OnHit tekrar tetiklenmez.</summary>
+    public bool isProc;
+
+    public static HitInfo FromAttack(Vector3 source, Vector3 target, float damage, float knockback, EnemyKnockbackConfigSO knockbackConfig, int chainIndex ,bool isKnockedAttack)
     {
         Vector3 dir = target - source;
         dir.y = 0;

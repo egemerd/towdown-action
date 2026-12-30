@@ -2,72 +2,64 @@
 using System.Collections;
 using UnityEngine;
 
+/// <summary>
+/// Sekme davranışı. Ne zaman ve hangi config ile sekeceğine çarptığı duvar karar verir (WallAbilitySO).
+/// </summary>
 [RequireComponent(typeof(EnemyKnockback))]
-public class EnemyBounce : MonoBehaviour
+public class EnemyBounce : MonoBehaviour, IBounceable
 {
     private EnemyKnockback knockback;
     private int bounceCount;
     private Coroutine bounceRoutine;
 
-    public event Action<Vector3, Vector3> OnBounced;
+    public event Action<Vector3, Vector3> OnBounced; // (hitPoint, yeni velocity)
     public event Action OnBounceLimitReached;
 
     private void Awake()
     {
         knockback = GetComponent<EnemyKnockback>();
-        
     }
 
     private void OnEnable()
     {
-        knockback.OnWallHit += HandleWallHit;
         knockback.OnKnockbackApplied += HandleNewKnockback;
     }
 
     private void OnDisable()
     {
-        knockback.OnWallHit -= HandleWallHit;
         knockback.OnKnockbackApplied -= HandleNewKnockback;
 
-        // Enemy disable olurken pending bounce varsa iptal et
+        // Bekleyen bounce varsa knockback'i yarım bırakma
         if (bounceRoutine != null)
         {
-            StopCoroutine(bounceRoutine);
-            bounceRoutine = null;
+            CancelPendingBounce();
+            knockback.StopKnockback();
         }
     }
 
     private void HandleNewKnockback(Vector3 _)
     {
         bounceCount = 0;
+        CancelPendingBounce(); // yeni vuruş, bekleyen sekmeyi geçersiz kılar
     }
 
-    
-
-    private void HandleWallHit(Vector3 hitPoint, Vector3 hitNormal, Wall wall)
+    private void CancelPendingBounce()
     {
-        EnemyBounceConfigSO config = wall.wallAbility is IWallBounceConfig bounceConfig ? bounceConfig.BounceConfig : null;
+        if (bounceRoutine == null) return;
+        StopCoroutine(bounceRoutine);
+        bounceRoutine = null;
+    }
 
-        if (config == null)
-        {
-            Debug.LogWarning($"[EnemyBounce] Wall {wall.name} does not have a valid bounce config. Skipping bounce.");
-            return;
-        }
-        Vector3 incomingVelocity = knockback.CurrentVelocity;
+    public void Bounce(WallHitContext hit, EnemyBounceConfigSO config)
+    {
+        if (!isActiveAndEnabled) return;
 
         // Limit checks — bunlar için CLAIM YAPMIYORUZ, knockback normal şekilde bitmesine izin veriyoruz
-        if (bounceCount >= config.maxBounces)
+        if (bounceCount >= config.maxBounces || hit.incomingVelocity.magnitude < config.minVelocityToBounce)
         {
             OnBounceLimitReached?.Invoke();
             return;
         }
-
-        if (incomingVelocity.magnitude < config.minVelocityToBounce)
-        {
-            OnBounceLimitReached?.Invoke();
-            return;
-        }
-
 
         // === Bu noktadan sonra bounce olacak — CLAIM ET ===
         // Knockback'e "ben devralıyorum, OnKnockbackEnded fire etme" sinyali ver.
@@ -76,8 +68,8 @@ public class EnemyBounce : MonoBehaviour
 
         // === Reflection matematiği ===
         // Yalnızca yön için incoming'i kullanıyoruz, magnitude bilinçli olarak atılıyor.
-        Vector3 pureReflection = Vector3.Reflect(incomingVelocity, hitNormal);
-        Vector3 slideDirection = Vector3.ProjectOnPlane(incomingVelocity, hitNormal);
+        Vector3 pureReflection = Vector3.Reflect(hit.incomingVelocity, hit.hitNormal);
+        Vector3 slideDirection = Vector3.ProjectOnPlane(hit.incomingVelocity, hit.hitNormal);
         Vector3 blendedDirection = Vector3.Lerp(slideDirection, pureReflection, config.angleBlend);
         blendedDirection.y = 0f;
 
@@ -86,29 +78,22 @@ public class EnemyBounce : MonoBehaviour
         // Bounce 1 (count 0 → 1): 15 * 0.85^0 = 15
         // Bounce 2 (count 1 → 2): 15 * 0.85^1 = 12.75
         // Bounce 3 (count 2 → 3): 15 * 0.85^2 = 10.83
-        float decayFactor = Mathf.Pow(config.energyRetention, bounceCount);
-        float finalSpeed = config.bounceSpeed * decayFactor;
-
+        float finalSpeed = config.bounceSpeed * Mathf.Pow(config.energyRetention, bounceCount);
         Vector3 finalVelocity = blendedDirection.normalized * finalSpeed;
 
         bounceCount++;
 
         // Impact pause + resume
-        if (bounceRoutine != null) StopCoroutine(bounceRoutine);
-        bounceRoutine = StartCoroutine(BounceWithPause(finalVelocity, hitPoint, hitNormal, wall, config.impactPauseDuration));
+        CancelPendingBounce();
+        bounceRoutine = StartCoroutine(BounceWithPause(finalVelocity, hit.hitPoint, config.impactPauseDuration));
     }
 
-    
-
-    private IEnumerator BounceWithPause(Vector3 finalVelocity, Vector3 hitPoint, Vector3 hitNormal, Wall wall, float duration)
+    private IEnumerator BounceWithPause(Vector3 finalVelocity, Vector3 hitPoint, float duration)
     {
-        if (duration > 0f)
-            yield return new WaitForSeconds(duration);
+        yield return new WaitForSeconds(duration); // 0 olsa da en az bir frame bekler
 
-        EnemyBounceConfigSO wallBounceConfig = wall.wallAbility is IWallBounceConfig bounceConfig ? bounceConfig.BounceConfig : null;
-        Debug.Log($"[EnemyBounce] wallBounceConfig: {(wallBounceConfig == null ? "NULL" : wallBounceConfig.name)}, wall.wallAbility: {wall.wallAbility}");
+        bounceRoutine = null;
         OnBounced?.Invoke(hitPoint, finalVelocity);
         knockback.ResumeKnockback(finalVelocity);
-        bounceRoutine = null;
     }
 }

@@ -15,8 +15,7 @@ MonoBehaviour:
   moveSpeed: 6.1
   accelerationTime: 0.04
   decelerationTime: 0.22
-  turnSpeed: 18
   maxLeanAngle: 0
   leanSmoothing: 12
-  attackVelocityDecrease: 0.7
+  attackMoveSpeedMultiplier: 0.63
   gravity: -20

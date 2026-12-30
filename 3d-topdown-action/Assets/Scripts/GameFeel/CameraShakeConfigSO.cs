@@ -1,43 +1,43 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 /// <summary>
-/// Bir kamera shake'in tüm parametrelerini içeren preset.
-/// Farklı shake türleri için farklı asset'ler yaratılır:
+/// Bir kamera shake'in tÃ¼m parametrelerini iÃ§eren preset.
+/// FarklÄ± shake tÃ¼rleri iÃ§in farklÄ± asset'ler yaratÄ±lÄ±r:
 /// AttackHitShake, HeavyImpactShake, DeathShake vs.
 /// </summary>
 [CreateAssetMenu(fileName = "CameraShakeProfile", menuName = "Combat/Camera Shake Profile", order = 7)]
 public class CameraShakeProfileSO : ScriptableObject
 {
     [Header("Base Shake")]
-    [Tooltip("Random position offset şiddeti.")]
+    [Tooltip("Random position offset ÅŸiddeti.")]
     [Range(0f, 2f)]
     public float positionMagnitude = 0.3f;
 
-    [Tooltip("Shake'in toplam süresi (saniye).")]
+    [Tooltip("Shake'in toplam sÃ¼resi (saniye).")]
     [Range(0.05f, 1f)]
     public float duration = 0.25f;
 
     [Header("Tilt (rotation shake)")]
-    [Tooltip("Kameranın Z ekseninde tilt açısı (derece). Pozitif = sağa, negatif = sola. " +
-             "Direction multiplier ile ters çevirebilirsin.")]
+    [Tooltip("KameranÄ±n Z ekseninde tilt aÃ§Ä±sÄ± (derece). Pozitif = saÄŸa, negatif = sola. " +
+             "Direction multiplier ile ters Ã§evirebilirsin.")]
     [Range(-15f, 15f)]
     public float tiltAngle = 4f;
 
     [Header("Zoom (FOV / orthographic size)")]
-    [Tooltip("Zoom in miktarı. Perspective camera'da FOV azalır, ortho'da size azalır.")]
+    [Tooltip("Zoom in miktarÄ±. Perspective camera'da FOV azalÄ±r, ortho'da size azalÄ±r.")]
     [Range(0f, 10f)]
     public float zoomAmount = 2f;
 
     [Header("Spring")]
-    [Tooltip("Spring stiffness. Yüksek = daha hızlı hedefe döner, düşük = yavaş salınım.")]
+    [Tooltip("Spring stiffness. YÃ¼ksek = daha hÄ±zlÄ± hedefe dÃ¶ner, dÃ¼ÅŸÃ¼k = yavaÅŸ salÄ±nÄ±m.")]
     [Range(1f, 200f)]
     public float springStiffness = 80f;
 
-    [Tooltip("Spring damping. Yüksek = az salınım (kritik damping), düşük = daha fazla salınım.")]
+    [Tooltip("Spring damping. YÃ¼ksek = az salÄ±nÄ±m (kritik damping), dÃ¼ÅŸÃ¼k = daha fazla salÄ±nÄ±m.")]
     [Range(0.1f, 20f)]
     public float springDamping = 8f;
 
     [Header("Falloff")]
-    [Tooltip("Shake şiddeti zamanla nasıl azalır. 1'den 0'a inen bir curve olmalı.")]
+    [Tooltip("Shake ÅŸiddeti zamanla nasÄ±l azalÄ±r. 1'den 0'a inen bir curve olmalÄ±.")]
     public AnimationCurve intensityFalloff = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f);
-}
+}

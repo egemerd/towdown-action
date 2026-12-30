@@ -1,30 +1,30 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 [CreateAssetMenu(fileName = "PlayerMoveConfig", menuName = "Player/Move Config")]
 public class PlayerMoveConfigSO : ScriptableObject
 {
-    [Header("— Speed —")]
+    [Header("â€” Speed â€”")]
     public float moveSpeed = 6f;
 
-    [Tooltip("Sıfırdan max speed'e ulaşma süresi (saniye). Küçük = snappy start.")]
+    [Tooltip("SÄ±fÄ±rdan max speed'e ulaÅŸma sÃ¼resi (saniye). KÃ¼Ã§Ã¼k = snappy start.")]
     public float accelerationTime = 0.08f;
 
-    [Tooltip("Max speed'den sıfıra düşme süresi. Küçük = anında dur, biraz büyük = arcade slide.")]
+    [Tooltip("Max speed'den sÄ±fÄ±ra dÃ¼ÅŸme sÃ¼resi. KÃ¼Ã§Ã¼k = anÄ±nda dur, biraz bÃ¼yÃ¼k = arcade slide.")]
     public float decelerationTime = 0.12f;
 
-    [Header("— Facing —")]
-    [Tooltip("Karakterin hareket yönüne dönme hızı. Yüksek = anlık, düşük = smooth.")]
-    public float turnSpeed = 18f;
-
-    [Header("— Lean / Tilt —")]
-    [Tooltip("Karakter hareket yönüne doğru kaç derece eğilsin.")]
+    [Header("â€” Lean / Tilt â€”")]
+    [Tooltip("Karakter hareket yÃ¶nÃ¼ne doÄŸru kaÃ§ derece eÄŸilsin.")]
     public float maxLeanAngle = 10f;
-    [Tooltip("Lean'in hedef değere ulaşma smoothness'ı.")]
+    [Tooltip("Lean'in hedef deÄŸere ulaÅŸma smoothness'Ä±.")]
     public float leanSmoothing = 12f;
 
-    public float attackVelocityDecrease = 0.5f; // attack sırasında hızın ne kadar düşeceği (0-1)
-    //[Header("— Squash & Stretch —")]
-    //[Tooltip("Hareket başlarken uygulanacak stretch scale (x/y/z). Kısa süreli pulse.")]
+    [Header("â€” Attack â€”")]
+    [Tooltip("SaldÄ±rÄ± (windup + active) ve skill sÄ±rasÄ±nda hareket hÄ±zÄ± Ã§arpanÄ±. 1 = yavaÅŸlama yok, 0.6 = %60 hÄ±z.")]
+    [Range(0f, 1f)]
+    public float attackMoveSpeedMultiplier = 0.63f;
+
+    //[Header("â€” Squash & Stretch â€”")]
+    //[Tooltip("Hareket baÅŸlarken uygulanacak stretch scale (x/y/z). KÄ±sa sÃ¼reli pulse.")]
     //public Vector3 startStretch = new Vector3(0.9f, 1.15f, 0.9f);
     //public float startStretchDuration = 0.18f;
     //public AnimationCurve startStretchCurve = AnimationCurve.EaseInOut(0, 0, 1, 1);
@@ -34,6 +34,6 @@ public class PlayerMoveConfigSO : ScriptableObject
     //public float stopSquashDuration = 0.15f;
     //public AnimationCurve stopSquashCurve = AnimationCurve.EaseInOut(0, 0, 1, 1);
 
-    [Header("— Gravity —")]
+    [Header("â€” Gravity â€”")]
     public float gravity = -20f;
-}
+}

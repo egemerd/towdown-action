@@ -18,6 +18,7 @@ MonoBehaviour:
   easePower: 2.5
   iframeDuration: 0.16
   cooldown: 0.2
+  charges: 1
   endSpeed: 6
   trailPrefab: {fileID: 3483196504270069741, guid: f335cae68e8de0648851514f9f7b8f2b, type: 3}
   trailLifetime: 0.57

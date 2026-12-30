@@ -1,21 +1,21 @@
-using System.Collections;
+ï»¿using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// Combat feel efektlerinin merkezi dispatcher'ý.
-/// Time stop ve screen shake gibi global efektleri yönetir.
+/// Combat feel efektlerinin merkezi dispatcher'Ä±.
+/// Time stop ve screen shake gibi global efektleri yÃ¶netir.
 ///
-/// Kullaným:
+/// KullanÄ±m:
 ///   GameFeelController.Instance.TriggerHitFeedback(profile);
 ///
-/// Herhangi bir attack/damage sistemi bu singleton'a çaðrý yapabilir.
-/// Component'ler bunu bilmez — event üzerinden dolaylý tetikler.
+/// Herhangi bir attack/damage sistemi bu singleton'a Ã§aÄŸrÄ± yapabilir.
+/// Component'ler bunu bilmez â€” event Ã¼zerinden dolaylÄ± tetikler.
 /// </summary>
 public class GameFeelController : MonoBehaviour
 {
     public static GameFeelController Instance { get; private set; }
 
-    // Aktif time stop coroutine — üst üste binmesin
+    // Aktif time stop coroutine â€” Ã¼st Ã¼ste binmesin
     private Coroutine timeStopRoutine;
 
     private void Awake()
@@ -31,12 +31,14 @@ public class GameFeelController : MonoBehaviour
 
     private void OnDestroy()
     {
+        // Sahne hitstop sÄ±rasÄ±nda kapanÄ±rsa oyun yavaÅŸ Ã§ekimde kalmasÄ±n
+        if (timeStopRoutine != null) Time.timeScale = 1f;
         if (Instance == this) Instance = null;
     }
 
     /// <summary>
-    /// Profile'a göre tüm feel efektlerini tetikler.
-    /// Time stop, shake — ekleyeceðin ekstra global efektler buraya gelir.
+    /// Profile'a gÃ¶re tÃ¼m feel efektlerini tetikler.
+    /// Time stop, shake â€” ekleyeceÄŸin ekstra global efektler buraya gelir.
     /// </summary>
     public void TriggerHitFeedback(HitFeedbackProfileSO profile)
     {
@@ -48,7 +50,7 @@ public class GameFeelController : MonoBehaviour
     }
 
     /// <summary>
-    /// Sadece time stop tetikle — baðýmsýz kullaným için.
+    /// Sadece time stop tetikle â€” baÄŸÄ±msÄ±z kullanÄ±m iÃ§in.
     /// </summary>
     public void TriggerTimeStop(float scale, float duration)
     {
@@ -63,4 +65,4 @@ public class GameFeelController : MonoBehaviour
         Time.timeScale = 1f;
         timeStopRoutine = null;
     }
-}
+}

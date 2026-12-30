@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5b4b33263589e348adf01bc7444870b, type: 3}
+  m_Name: ThickSkin
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeSO
+  displayName: "Kal\u0131n Deri"
+  description: +25 maksimum can.
+  icon: {fileID: 0}
+  rarity: 0
+  maxStacks: 5
+  prerequisites: []
+  modifiers:
+  - stat: 0
+    op: 0
+    value: 25
+  effects: []

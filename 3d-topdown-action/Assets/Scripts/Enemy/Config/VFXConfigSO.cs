@@ -1,38 +1,38 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 /// <summary>
-/// Bir enemy türünün VFX preset'i. Hit, death, knockback trail gibi
-/// farklı olaylar için ayrı particle prefab'ları tutar.
+/// Bir enemy tÃ¼rÃ¼nÃ¼n VFX preset'i. Hit, death, knockback trail gibi
+/// farklÄ± olaylar iÃ§in ayrÄ± particle prefab'larÄ± tutar.
 ///
-/// Aynı profile birden fazla enemy türü tarafından paylaşılabilir.
-/// Örnek: 5 ateş enemy'si tümü FireVFXConfig.asset kullanır.
+/// AynÄ± profile birden fazla enemy tÃ¼rÃ¼ tarafÄ±ndan paylaÅŸÄ±labilir.
+/// Ã–rnek: 5 ateÅŸ enemy'si tÃ¼mÃ¼ FireVFXConfig.asset kullanÄ±r.
 /// </summary>
 [CreateAssetMenu(fileName = "VFXConfig", menuName = "Combat/VFX Config", order = 6)]
 public class VFXConfigSO : ScriptableObject
 {
-    [Header("— Hit Effects —")]
-    [Tooltip("Hit landığında spawn olacak particle prefab. Hit position'da instantiate edilir.")]
+    [Header("â€” Hit Effects â€”")]
+    [Tooltip("Hit landÄ±ÄŸÄ±nda spawn olacak particle prefab. Hit position'da instantiate edilir.")]
     public GameObject hitVFXPrefab;
 
-    [Tooltip("Hit VFX'in ömrü (saniye). Bu süre sonunda destroy edilir.")]
+    [Tooltip("Hit VFX'in Ã¶mrÃ¼ (saniye). Bu sÃ¼re sonunda destroy edilir.")]
     [Range(0.1f, 5f)]
     public float hitVFXLifetime = 1f;
 
-    [Tooltip("Hit VFX'i hit direction'a döndürsün mü? Kıvılcım gibi yön-önemli VFX'ler için.")]
+    [Tooltip("Hit VFX'i hit direction'a dÃ¶ndÃ¼rsÃ¼n mÃ¼? KÄ±vÄ±lcÄ±m gibi yÃ¶n-Ã¶nemli VFX'ler iÃ§in.")]
     public bool alignHitVFXToDirection = true;
 
-    [Header("— Death Effects —")]
-    [Tooltip("Enemy öldüğünde spawn olacak particle. Genelde daha büyük ve dramatic.")]
+    [Header("â€” Death Effects â€”")]
+    [Tooltip("Enemy Ã¶ldÃ¼ÄŸÃ¼nde spawn olacak particle. Genelde daha bÃ¼yÃ¼k ve dramatic.")]
     public GameObject deathVFXPrefab;
 
     [Range(0.1f, 5f)]
     public float deathVFXLifetime = 2f;
 
-    [Header("— Knockback Trail (opsiyonel) —")]
-    [Tooltip("Knockback sırasında enemy'nin arkasında bırakılan iz. TrailRenderer içermeli.")]
+    [Header("â€” Knockback Trail (opsiyonel) â€”")]
+    [Tooltip("Knockback sÄ±rasÄ±nda enemy'nin arkasÄ±nda bÄ±rakÄ±lan iz. TrailRenderer iÃ§ermeli.")]
     public GameObject knockbackTrailPrefab;
 
-    [Header("— Idle Effect (opsiyonel) —")]
-    [Tooltip("Enemy sürekli aktifken görünen ambient particle (örn: ateş enemy'nin alevi).")]
+    [Header("â€” Idle Effect (opsiyonel) â€”")]
+    [Tooltip("Enemy sÃ¼rekli aktifken gÃ¶rÃ¼nen ambient particle (Ã¶rn: ateÅŸ enemy'nin alevi).")]
     public GameObject idleVFXPrefab;
-}
+}

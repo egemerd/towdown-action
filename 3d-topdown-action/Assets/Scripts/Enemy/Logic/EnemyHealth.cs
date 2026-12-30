@@ -1,29 +1,56 @@
-using System;
+﻿using System;
 using UnityEngine;
 
+[RequireComponent(typeof(CharacterStats), typeof(CharacterStateController))]
 public class EnemyHealth : MonoBehaviour, IDamageable
 {
-    float currentHealth = 100f;
+    [Tooltip("Taban can. Elite için CharacterStats'a MaxHealth modifier'ı ekle.")]
+    [SerializeField] private float maxHealth = 100f;
 
-    public float CurrentHealth => currentHealth;
-    public bool IsAlive => false;
+    private HealthPool pool;
+    private CharacterStats stats;
+    private CharacterStateController state;
+    private bool deathHandled;
+
+    public float CurrentHealth => pool != null ? pool.Current : 0f;
+    public float MaxHealth => pool != null ? pool.Max : 0f;
+    public bool IsAlive => pool != null && pool.IsAlive;
 
     public event Action<HitInfo> OnDamageTaken;
     public event Action OnDied;
 
+    private void Awake()
+    {
+        stats = GetComponent<CharacterStats>();
+        state = GetComponent<CharacterStateController>();
+        pool = new HealthPool(stats.Evaluate(StatType.MaxHealth, maxHealth));
+    }
+
+    private void OnEnable() => stats.OnStatChanged += HandleStatChanged;
+    private void OnDisable() => stats.OnStatChanged -= HandleStatChanged;
+
+    private void HandleStatChanged(StatType stat)
+    {
+        if (stat == StatType.MaxHealth) pool.SetMax(stats.Evaluate(StatType.MaxHealth, maxHealth));
+    }
+
     public void TakeDamage(HitInfo info)
     {
-        //if (!isAlive) return;
+        if (!IsAlive) return;
 
-        currentHealth = Mathf.Max(0, currentHealth - info.damage);
-        Debug.Log($"Enemy took {info.damage} damage. Current health: {currentHealth}");
+        info.damage *= stats.Evaluate(StatType.DamageTaken, 1f);
+        pool.Damage(info.damage);
+
         OnDamageTaken?.Invoke(info);  // HitInfo'yu event ile forward et
+        if (info.instigator != null) info.instigator.RaiseHit(this, info);
 
-        if (currentHealth <= 0)
-        {
-            OnDied?.Invoke();
-        }
+        // Yukarıdaki event'ler bu enemy'ye tekrar hasar vermiş olabilir (duvar hasarı, on-hit efekti).
+        // Ölüm yine de bir kez işlenir.
+        if (IsAlive || deathHandled) return;
+        deathHandled = true;
 
-        //Debug.Log($"{info.knockbackConfig}");
+        state.TryEnter(CharacterState.Dead);
+        OnDied?.Invoke();
+        if (info.instigator != null) info.instigator.RaiseKill(this, info);
     }
 }

@@ -1,41 +1,41 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 [CreateAssetMenu(fileName = "BounceConfig", menuName = "Combat/Bounce Config", order = 7)]
 public class EnemyBounceConfigSO : ScriptableObject
 {
-    [Header("— Speed —")]
-    [Tooltip("Bounce sonrasý SABÝT hýz (unit/saniye). " +
-             "Enemy'nin duvara ne hýzla geldiði önemli deðil — bu deðer uygulanýr. " +
-             "energyRetention < 1 ise her sonraki bounce'ta kümülatif olarak azalýr.")]
+    [Header("â€” Speed â€”")]
+    [Tooltip("Bounce sonrasÄ± SABÄ°T hÄ±z (unit/saniye). " +
+             "Enemy'nin duvara ne hÄ±zla geldiÄŸi Ã¶nemli deÄŸil â€” bu deÄŸer uygulanÄ±r. " +
+             "energyRetention < 1 ise her sonraki bounce'ta kÃ¼mÃ¼latif olarak azalÄ±r.")]
     [Range(1f, 50f)]
     public float bounceSpeed = 15f;
 
-    [Tooltip("Bounce'lar arasý enerji kaybý. Her bounce'ta bounceSpeed bununla çarpýlýr (kümülatif). " +
-             "1.0 = enerji kaybý yok (saf bilardo), " +
-             "0.85 = her sekmede %15 azalma (doðal arcade decay), " +
-             "0.6 = hýzlý sönme.")]
+    [Tooltip("Bounce'lar arasÄ± enerji kaybÄ±. Her bounce'ta bounceSpeed bununla Ã§arpÄ±lÄ±r (kÃ¼mÃ¼latif). " +
+             "1.0 = enerji kaybÄ± yok (saf bilardo), " +
+             "0.85 = her sekmede %15 azalma (doÄŸal arcade decay), " +
+             "0.6 = hÄ±zlÄ± sÃ¶nme.")]
     [Range(0.3f, 1f)]
     public float energyRetention = 0.85f;
 
-    [Header("— Angle —")]
-    [Tooltip("Gerçek reflection (1) ile yüzey-parallel slide (0) arasýnda blend. " +
-             "0.7-1.0 arasýnda tut — düþük deðerlerde enemy duvara yapýþýp kayar.")]
+    [Header("â€” Angle â€”")]
+    [Tooltip("GerÃ§ek reflection (1) ile yÃ¼zey-parallel slide (0) arasÄ±nda blend. " +
+             "0.7-1.0 arasÄ±nda tut â€” dÃ¼ÅŸÃ¼k deÄŸerlerde enemy duvara yapÄ±ÅŸÄ±p kayar.")]
     [Range(0f, 1f)]
     public float angleBlend = 0.9f;
 
-    [Header("— Limits —")]
-    [Tooltip("Bir knockback zincirinde maksimum kaç kere sekebilir.")]
+    [Header("â€” Limits â€”")]
+    [Tooltip("Bir knockback zincirinde maksimum kaÃ§ kere sekebilir.")]
     [Range(0, 10)]
     public int maxBounces = 3;
 
-    [Tooltip("Bu incoming hýzýn altýnda bounce yerine direkt durur. " +
-             "Yavaþ çarpýþmalarda tam bounceSpeed uygulamak awkward hisseder.")]
+    [Tooltip("Bu incoming hÄ±zÄ±n altÄ±nda bounce yerine direkt durur. " +
+             "YavaÅŸ Ã§arpÄ±ÅŸmalarda tam bounceSpeed uygulamak awkward hisseder.")]
     [Range(0f, 5f)]
     public float minVelocityToBounce = 1.5f;
 
-    [Header("— Timing —")]
-    [Tooltip("Duvara çarpma ile bounce baþlangýcý arasýndaki pause. " +
-             "0.05-0.1 = juicy impact hissi (squash bu sýrada oynar).")]
+    [Header("â€” Timing â€”")]
+    [Tooltip("Duvara Ã§arpma ile bounce baÅŸlangÄ±cÄ± arasÄ±ndaki pause. " +
+             "0.05-0.1 = juicy impact hissi (squash bu sÄ±rada oynar).")]
     [Range(0f, 0.3f)]
     public float impactPauseDuration = 0.06f;
-}
+}

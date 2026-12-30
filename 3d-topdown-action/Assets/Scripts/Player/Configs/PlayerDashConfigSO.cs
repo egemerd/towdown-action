@@ -1,9 +1,8 @@
 ﻿using UnityEngine;
 
 /// <summary>
-/// Dash preset'i. Curve YOK — matematiksel SmoothStep ease kullanılır, 
-/// bu sayede curve editor tuning'ine gerek kalmadan garantili smooth 
-/// başlangıç/bitiş elde ederiz (velocity iki uçta da matematiksel olarak sıfır).
+/// Dash preset'i. Curve asset'i yok: başlangıç hızından endSpeed'e power ease-out ile iner,
+/// kat edilen yol her zaman "distance" kadardır.
 /// </summary>
 [CreateAssetMenu(fileName = "DashConfig", menuName = "Player/Dash Config", order = 10)]
 public class PlayerDashConfigSO : ScriptableObject
@@ -40,9 +39,13 @@ public class PlayerDashConfigSO : ScriptableObject
     [Range(0f, 1.5f)]
     public float iframeDuration = 0.16f;
 
-    [Tooltip("Dash bittikten sonra ne kadar süre yeni dash atılamaz.")]
+    [Tooltip("Harcanan bir dash hakkının dolma süresi (saniye). Tek hakta: dash bitince bu kadar beklenir.")]
     [Range(0f, 5f)]
     public float cooldown = 0.4f;
+
+    [Tooltip("Üst üste atılabilecek dash sayısı. Upgrade'ler artırabilir.")]
+    [Range(1, 5)]
+    public int charges = 1;
 
     [Header("— Handoff —")]
     [Tooltip("Dash bittiğinde PlayerMovement'a devredilecek hız (unit/saniye). " +
@@ -67,34 +70,35 @@ public class PlayerDashConfigSO : ScriptableObject
     [Range(0.1f, 1f)]
     public float wallCastRadius = 0.4f;
 
+    // Hız eğrisi: v(u) = endSpeed + (initialSpeed - endSpeed) * (1 - u)^easePower, u = 0..1
+    // Bunun ortalaması:  endSpeed + (initialSpeed - endSpeed) / (easePower + 1)
+
     /// <summary>
-    /// maxSpeed cap'i dikkate alarak gerçek kullanılacak süreyi hesaplar.
-    /// distance/duration oranı maxSpeed'i aşıyorsa duration'ı uzatır.
+    /// Verilen mesafeyi TAM olarak kat edecek başlangıç hızını ve süreyi hesaplar.
+    /// Hız maxSpeed'i aşacaksa hız sınırda tutulur, süre uzar.
     /// </summary>
-    public float GetEffectiveDuration()
+    public void ResolveProfile(float targetDistance, out float initialSpeed, out float effectiveDuration)
     {
-        if (maxSpeed <= 0f) return duration;
+        effectiveDuration = duration;
+        initialSpeed = endSpeed + (targetDistance / duration - endSpeed) * (easePower + 1f);
 
-        // Yeni formül: velocity-integrated dash için initial speed
-        // Ortalama hız (distance/duration) ile easePower'a göre initial speed hesaplanır
-        // Power ease-out'ta ortalama hız = (initialSpeed + endSpeed*easePower) / (easePower+1)
-        // Basitleştirme: initialSpeed ≈ (distance/duration) * easePower - endSpeed*(easePower-1)
-        float avgSpeed = distance / duration;
-        float impliedInitialSpeed = avgSpeed * easePower - endSpeed * (easePower - 1f);
+        // Kısa mesafede formül endSpeed'in altına inebilir: sabit hızla git, süre kısalsın
+        float cap = maxSpeed > 0f ? Mathf.Max(maxSpeed, endSpeed) : float.PositiveInfinity;
+        float clamped = Mathf.Clamp(initialSpeed, endSpeed, cap);
+        if (Mathf.Approximately(clamped, initialSpeed)) return;
 
-        if (impliedInitialSpeed <= maxSpeed) return duration;
-
-        float scaleFactor = impliedInitialSpeed / maxSpeed;
-        return duration * scaleFactor;
+        initialSpeed = clamped;
+        float averageSpeed = endSpeed + (initialSpeed - endSpeed) / (easePower + 1f);
+        effectiveDuration = targetDistance / Mathf.Max(0.01f, averageSpeed);
     }
 
     /// <summary>
-    /// Config'in matematiksel olarak implike ettiği başlangıç hızını döndürür.
-    /// PlayerDash bunu integrate ederek pozisyonu hesaplar.
+    /// Dash'in u (0..1) anına kadar kat ettiği yol. Hızın analitik integrali olduğu için
+    /// toplam mesafe framerate'e bağlı değildir.
     /// </summary>
-    public float GetInitialSpeed(float effectiveDuration)
+    public float EvaluateTravel(float u, float initialSpeed, float effectiveDuration)
     {
-        float avgSpeed = distance / effectiveDuration;
-        return avgSpeed * easePower - endSpeed * (easePower - 1f);
+        float eased = (1f - Mathf.Pow(1f - Mathf.Clamp01(u), easePower + 1f)) / (easePower + 1f);
+        return effectiveDuration * (endSpeed * Mathf.Clamp01(u) + (initialSpeed - endSpeed) * eased);
     }
 }

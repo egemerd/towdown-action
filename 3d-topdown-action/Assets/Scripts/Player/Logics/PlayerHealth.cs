@@ -1,83 +1,90 @@
-using System;
+ï»¿using System;
 using UnityEngine;
 
 /// <summary>
-/// Player'ın canını yönetir. IDamageable implement ederek Enemy attack'lerinden
-/// gelen HitInfo mesajlarını alır. Invulnerability kontrolü yapar, event'ler fırlatır.
-/// UI, feedback, death gibi sistemler bu component'in event'lerine subscribe olur —
-/// PlayerHealth onlar hakkında hiçbir şey bilmez (loose coupling).
+/// Player'Ä±n canÄ±nÄ± yÃ¶netir. IDamageable implement ederek Enemy attack'lerinden
+/// gelen HitInfo mesajlarÄ±nÄ± alÄ±r. Invulnerability kontrolÃ¼ yapar, event'ler fÄ±rlatÄ±r.
+/// UI, feedback, death gibi sistemler bu component'in event'lerine subscribe olur â€”
+/// PlayerHealth onlar hakkÄ±nda hiÃ§bir ÅŸey bilmez (loose coupling).
 /// </summary>
-[RequireComponent(typeof(PlayerInvulnerability))]
+[RequireComponent(typeof(PlayerInvulnerability), typeof(CharacterStats), typeof(CharacterStateController))]
 public class PlayerHealth : MonoBehaviour, IDamageable
 {
     [Header("Config")]
     [SerializeField] private PlayerHealthConfigSO config;
 
     // Runtime state
-    private float currentHealth;
+    private HealthPool pool;
     private PlayerInvulnerability invulnerability;
+    private CharacterStats stats;
+    private CharacterStateController state;
 
-    // Public read-only accessors — UI ve diğer sistemler HP'yi okuyabilsin
-    public float CurrentHealth => currentHealth;
-    public float MaxHealth => config != null ? config.maxHealth : 0f;
-    public float HealthPercent => MaxHealth > 0f ? currentHealth / MaxHealth : 0f;
-    public bool IsAlive => currentHealth > 0f;
+    // Public read-only accessors â€” UI ve diÄŸer sistemler HP'yi okuyabilsin
+    public float CurrentHealth => pool != null ? pool.Current : 0f;
+    public float MaxHealth => pool != null ? pool.Max : 0f;
+    public float HealthPercent => MaxHealth > 0f ? CurrentHealth / MaxHealth : 0f;
+    public bool IsAlive => pool != null && pool.IsAlive;
 
     // IDamageable event'leri
     public event Action<HitInfo> OnDamageTaken;
     public event Action OnDied;
 
-    // Ekstra event — HP her değiştiğinde fırlar, UI için kullanışlı
+    // Ekstra event â€” HP her deÄŸiÅŸtiÄŸinde fÄ±rlar, UI iÃ§in kullanÄ±ÅŸlÄ±
     public event Action<float, float> OnHealthChanged; // (current, max)
 
     private void Awake()
     {
+        invulnerability = GetComponent<PlayerInvulnerability>();
+        stats = GetComponent<CharacterStats>();
+        state = GetComponent<CharacterStateController>();
+
         if (config == null)
         {
-            Debug.LogError("PlayerHealthConfigSO atanmamış!", this);
+            Debug.LogError("PlayerHealthConfigSO atanmamÄ±ÅŸ!", this);
             return;
         }
 
-        invulnerability = GetComponent<PlayerInvulnerability>();
-        currentHealth = config.maxHealth;
+        pool = new HealthPool(stats.Evaluate(StatType.MaxHealth, config.maxHealth));
+    }
+
+    private void OnEnable() => stats.OnStatChanged += HandleStatChanged;
+    private void OnDisable() => stats.OnStatChanged -= HandleStatChanged;
+
+    private void HandleStatChanged(StatType stat)
+    {
+        if (stat != StatType.MaxHealth || pool == null) return;
+        pool.SetMax(stats.Evaluate(StatType.MaxHealth, config.maxHealth));
+        OnHealthChanged?.Invoke(CurrentHealth, MaxHealth);
     }
 
     public void TakeDamage(HitInfo info)
     {
         if (!IsAlive) return;
 
-        // Guard 2: Invulnerability aktifse hasarı sessizce reddet
-        // Event fırlatmıyoruz çünkü "hasar aldı" mesajı yanlış olur
-        if (invulnerability != null && invulnerability.IsActive) return;
+        // Invulnerability aktifse hasarÄ± sessizce reddet
+        // Event fÄ±rlatmÄ±yoruz Ã§Ã¼nkÃ¼ "hasar aldÄ±" mesajÄ± yanlÄ±ÅŸ olur
+        if (invulnerability.IsActive) return;
 
-        // Hasarı uygula
-        currentHealth = Mathf.Max(0f, currentHealth - info.damage);
+        info.damage *= stats.Evaluate(StatType.DamageTaken, 1f);
+        pool.Damage(info.damage);
 
-        Debug.Log($"Player took {info.damage} damage from . Current HP: {currentHealth}/{MaxHealth}");
-        // Event'leri fırlat — dinleyiciler bilgilendiriyoruz
         OnDamageTaken?.Invoke(info);
-        OnHealthChanged?.Invoke(currentHealth, MaxHealth);
+        OnHealthChanged?.Invoke(CurrentHealth, MaxHealth);
 
-        // Invulnerability window başlat
-        if (invulnerability != null)
-        {
-            invulnerability.AddSource("damage", config.invulnerabilityDuration);
-        }
+        invulnerability.AddSource("damage", config.invulnerabilityDuration);
 
-        // Ölüm kontrolü — hasar sonrası HP 0'a düştüyse
         if (!IsAlive)
         {
+            state.TryEnter(CharacterState.Dead);
             OnDied?.Invoke();
         }
     }
 
-    // Şimdilik kullanmıyorsun ama iskeletin scaleability için hazır — ilerde
-    // health pickup'lar veya passive healing için buradan çağrılır
     public void Heal(float amount)
     {
         if (!IsAlive || amount <= 0f) return;
 
-        currentHealth = Mathf.Min(MaxHealth, currentHealth + amount);
-        OnHealthChanged?.Invoke(currentHealth, MaxHealth);
+        pool.Heal(amount);
+        OnHealthChanged?.Invoke(CurrentHealth, MaxHealth);
     }
 }

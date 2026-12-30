@@ -46,6 +46,7 @@ GameObject:
   - component: {fileID: 7402831088440491175}
   - component: {fileID: 4084840267917168543}
   - component: {fileID: 5353843786437128932}
+  - component: {fileID: 6012762746574909454}
   m_Layer: 9
   m_Name: Cube (2)
   m_TagString: Untagged
@@ -146,6 +147,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &6012762746574909454
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1266872046966202630}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e020ab59f104aed4b9cedae303b2652d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Wall
+  wallAbility: {fileID: 11400000, guid: fcfe1ccee23c3af449cb8b1892aac733, type: 2}
 --- !u!1 &6291444887951392326
 GameObject:
   m_ObjectHideFlags: 0
@@ -158,6 +172,7 @@ GameObject:
   - component: {fileID: 5473000941221035629}
   - component: {fileID: 2237294221052687912}
   - component: {fileID: 7850901521135694451}
+  - component: {fileID: 9206825851836855033}
   m_Layer: 9
   m_Name: Cube
   m_TagString: Untagged
@@ -258,6 +273,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &9206825851836855033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6291444887951392326}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e020ab59f104aed4b9cedae303b2652d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Wall
+  wallAbility: {fileID: 11400000, guid: fcfe1ccee23c3af449cb8b1892aac733, type: 2}
 --- !u!1001 &1227216866772455227
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -1,4 +1,4 @@
-using DG.Tweening;
+ï»¿using DG.Tweening;
 using System.Collections;
 using UnityEngine;
 public enum EnemyDashState
@@ -9,11 +9,12 @@ public enum EnemyDashState
     Cooldown,
     KnockedBack, //bu knockback cancel knockbacki 
 }
-public class EnemyDashAttack : MonoBehaviour
+[RequireComponent(typeof(EnemyMotor), typeof(CharacterStats), typeof(CharacterStateController))]
+public class EnemyDashAttack : MonoBehaviour, ICounterable
 {
     [Header("Dash Attack Config")]
     [SerializeField] private EnemyDashAttackConfigSO config;
-    [SerializeField] private Renderer enemyRenderer; // rengi deðiþtireceðimiz renderer (Inspector'dan ata)
+    [SerializeField] private Renderer enemyRenderer; // rengi deÄŸiÅŸtireceÄŸimiz renderer (Inspector'dan ata)
 
     [SerializeField] private Transform shakeRoot;
     EnemyHealth enemyHealth;
@@ -23,13 +24,18 @@ public class EnemyDashAttack : MonoBehaviour
     Vector3 enemyDirection;
     EnemyDashState currentState;
 
-    // Reset için orijinal deðerleri saklýyoruz
+    // Reset iÃ§in orijinal deÄŸerleri saklÄ±yoruz
     Vector3 originalScale;
     Color originalColor;
     MaterialPropertyBlock mpb;
     static readonly int MainColor = Shader.PropertyToID("_MainColor");
     EnemyKnockback enemyKnockback;
-    public bool CanBounceAttackInDash => currentState == EnemyDashState.Dashing;
+    EnemyMotor motor;
+    CharacterStats stats;
+    CharacterStateController state;
+
+    /// <summary>Dash sÄ±rasÄ±nda vurulursa aÄŸÄ±r knockback yer.</summary>
+    public bool IsCounterable => currentState == EnemyDashState.Dashing;
     public bool IsDashing => isDashing;
 
 
@@ -37,6 +43,10 @@ public class EnemyDashAttack : MonoBehaviour
     {
         enemyHealth = GetComponent<EnemyHealth>();
         enemyKnockback = GetComponent<EnemyKnockback>();
+        motor = GetComponent<EnemyMotor>();
+        stats = GetComponent<CharacterStats>();
+        state = GetComponent<CharacterStateController>();
+        mpb = new MaterialPropertyBlock();
     }
     private void Start()
     {
@@ -48,12 +58,15 @@ public class EnemyDashAttack : MonoBehaviour
     {
         enemyHealth.OnDamageTaken += CancelDash;
         enemyKnockback.OnKnockbackEnded += HandleKnockbackEnd;
+        state.OnStateChanged += HandleStateChanged;
     }
 
     private void OnDisable()
     {
         enemyHealth.OnDamageTaken -= CancelDash;
         enemyKnockback.OnKnockbackEnded -= HandleKnockbackEnd;
+        state.OnStateChanged -= HandleStateChanged;
+        KillTweens();
     }
     private void Update()
     {
@@ -61,14 +74,13 @@ public class EnemyDashAttack : MonoBehaviour
             return;
         if (DetectPlayer())
         {
-            Debug.Log("Player detected, starting dash");
             StartDash();
         }
     }
 
     void StartDash()
     {
-        if(isDashing)
+        if (isDashing || !state.TryEnter(CharacterState.Attacking))
         {
             return;
         }
@@ -84,33 +96,34 @@ public class EnemyDashAttack : MonoBehaviour
     }
     private IEnumerator DashCoroutine()
     {   
-        Debug.Log("DashCoroutine started");
         isDashing = true;
-        // === PREPARING: shake + scale down + grileþ ===
+        // === PREPARING: shake + scale down + grileÅŸ ===
         currentState = EnemyDashState.Preparing;
 
-        // Shake ve scale down ayný anda baþlasýn
+        // Shake ve scale down aynÄ± anda baÅŸlasÄ±n
         
         shakeRoot.DOShakeScale(config.prepareDuration, config.shakeStrength, config.shakeVibrato, config.shakeRandomness);
         transform.DOScale(config.prepareScale, config.prepareDuration).SetEase(Ease.OutQuad);
 
-        // Renk grileþme
+        // Renk grileÅŸme
         //SetColor(config.prepareColor, config.prepareDuration);
         
 
         yield return new WaitForSeconds(config.prepareDuration);
 
-        // === DASHING: hedef yönünü bir kere hesapla, smooth curve ile git ===
+        // === DASHING: hedef yÃ¶nÃ¼nÃ¼ bir kere hesapla, smooth curve ile git ===
         currentState = EnemyDashState.Dashing;
 
         
 
-        Vector3 dashDirection = (target - transform.position).normalized;
-        enemyDirection = dashDirection; // diðer sistemler için yönü sakla
-        Vector3 startPos = transform.position;
-        float dashSlowSpeed = ((target - transform.position).magnitude + config.dashSlowOffset) / config.dashDuration;
-        float dashPos = (target - transform.position).magnitude < config.dashDetectionRadius ? dashSlowSpeed : config.dashSpeed; ;
-        Vector3 endPos = startPos + dashDirection * dashPos * config.dashDuration;
+        Vector3 toTarget = target - transform.position;
+        toTarget.y = 0f; // top-down: sadece XZ
+        float targetDistance = toTarget.magnitude;
+        Vector3 dashDirection = targetDistance > 0.001f ? toTarget / targetDistance : transform.forward;
+        enemyDirection = dashDirection; // diÄŸer sistemler iÃ§in yÃ¶nÃ¼ sakla
+        float dashSlowSpeed = (targetDistance + config.dashSlowOffset) / config.dashDuration;
+        float dashSpeed = targetDistance < config.dashDetectionRadius ? dashSlowSpeed : config.dashSpeed;
+        float dashDistance = dashSpeed * config.dashDuration;
 
         
 
@@ -118,20 +131,24 @@ public class EnemyDashAttack : MonoBehaviour
 
         bool hasHitTarget = false;
         float elapsedTime = 0f;
+        float travelled = 0f;
         while (elapsedTime < config.dashDuration)
         {
-            float t = elapsedTime / config.dashDuration;
-            float curvedT = config.dashCurve.Evaluate(t); // AnimationCurve ile smooth kontrol
-            transform.position = Vector3.Lerp(startPos, endPos, curvedT);
-            if (!hasHitTarget && TryDashAttackHit())
-                hasHitTarget = true;             
             elapsedTime += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsedTime / config.dashDuration);
+            float targetTravel = dashDistance * config.dashCurve.Evaluate(t); // AnimationCurve ile smooth kontrol
+            bool hitWall = motor.Move(dashDirection * (targetTravel - travelled), out _);
+            travelled = targetTravel;
+
+            if (!hasHitTarget && TryDashAttackHit())
+                hasHitTarget = true;
+            if (hitWall) break; // duvarda dash biter
             yield return null;
         }
-        transform.position = endPos; // son pozisyonu garantile
 
-        // === COOLDOWN: scale ve renk normale dönsün ===
+        // === COOLDOWN: scale ve renk normale dÃ¶nsÃ¼n ===
         currentState = EnemyDashState.Cooldown;
+        state.Exit(CharacterState.Attacking);
 
         
         //SetColor(originalColor, config.resetDuration);
@@ -142,7 +159,7 @@ public class EnemyDashAttack : MonoBehaviour
         isDashing = false;
     }
 
-    // Renk deðiþimini MaterialPropertyBlock üzerinden DOTween ile lerp'liyoruz
+    // Renk deÄŸiÅŸimini MaterialPropertyBlock Ã¼zerinden DOTween ile lerp'liyoruz
     // (senin GPU instancing / MaterialPropertyBlock felsefene uygun)
     void SetColor(Color targetColor, float duration)
     {
@@ -193,10 +210,10 @@ public class EnemyDashAttack : MonoBehaviour
                     HitInfo info = HitInfo.FromAttack(
                         source: transform.position,
                         target: hit.ClosestPoint(transform.position),
-                        damage: config.dashDamage,
+                        damage: stats.Evaluate(StatType.AttackDamage, config.dashDamage),
                         knockback: 0f,
                         knockbackConfig: null,
-                        chainIndex: 0f,
+                        chainIndex: 0,
                         isKnockedAttack: false
                     );
                     damageable.TakeDamage(info);
@@ -213,10 +230,9 @@ public class EnemyDashAttack : MonoBehaviour
         {
             
             StopCoroutine(dashCoroutine);
-            transform.DOKill();
-            DOTween.Kill(this); // renk tween'ini de kes
+            KillTweens();
 
-            // State'leri temizle, görsel olarak normale döndür
+            // State'leri temizle, gÃ¶rsel olarak normale dÃ¶ndÃ¼r
             transform.DOScale(originalScale, 0.4f).SetEase(Ease.OutBack);
             //if (enemyRenderer != null)
             //{
@@ -226,20 +242,35 @@ public class EnemyDashAttack : MonoBehaviour
             //}
 
             isDashing = false;
+            state.Exit(CharacterState.Attacking); // knockback devraldÄ±ysa etkisiz
 
-            if (hitInfo.isKnockedAttack)
+            if (hitInfo.isKnockedAttack && enemyKnockback.IsKnockedBack)
             {
                 currentState = EnemyDashState.KnockedBack;
-                // Knockback bittiðinde OnKnockbackEnded event'i state'i Idle yapacak
+                // Knockback bittiÄŸinde OnKnockbackEnded event'i state'i Idle yapacak
             }
             else
             {
-                // Kýsa bir cancel cooldown ver, yoksa Update anýnda yeni dash baþlatýr
+                // KÄ±sa bir cancel cooldown ver, yoksa Update anÄ±nda yeni dash baÅŸlatÄ±r
                 StartCoroutine(CancelCooldownCoroutine());
             }
 
             dashCoroutine = null;
         }
+    }
+
+    /// <summary>HasarsÄ±z kesilmeler: stun veya Ã¶lÃ¼m. VuruÅŸla kesilmeyi OnDamageTaken halleder.</summary>
+    void HandleStateChanged(CharacterState previous, CharacterState next)
+    {
+        if (next == CharacterState.Stunned || next == CharacterState.Dead)
+            CancelDash(default);
+    }
+
+    void KillTweens()
+    {
+        transform.DOKill();
+        if (shakeRoot != null) shakeRoot.DOKill(complete: true); // shake, scale'i baÅŸlangÄ±Ã§ deÄŸerine dÃ¶ndÃ¼rerek bitsin
+        DOTween.Kill(this); // renk tween'ini de kes
     }
 
     private IEnumerator CancelCooldownCoroutine()
@@ -251,6 +282,8 @@ public class EnemyDashAttack : MonoBehaviour
 
     private void OnDrawGizmos()
     {
+        if (config == null) return;
+
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(transform.position, config.dashDetectionRadius);
 

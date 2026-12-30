@@ -19,6 +19,9 @@ GameObject:
   - component: {fileID: 7977544673547860504}
   - component: {fileID: 8819947477008369937}
   - component: {fileID: 7925291236471137683}
+  - component: {fileID: 6671008113651138967}
+  - component: {fileID: 986969009788494135}
+  - component: {fileID: 3509566455780058}
   m_Layer: 14
   m_Name: EnemyWalking
   m_TagString: Untagged
@@ -89,6 +92,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fb5138a529620914fb53a599a070afaa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
+  maxHealth: 100
 --- !u!114 &4436744294264092324
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -102,7 +106,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyCore
   defaultHitFeedback: {fileID: 11400000, guid: e5cad2b339db0b644aff475eff1ea953, type: 2}
-  knockbackDuration: 0.2
 --- !u!114 &2108427147714993545
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -131,10 +134,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyKnockback
   config: {fileID: 11400000, guid: aa1e593557917924aa8c0959b5b3cf26, type: 2}
   resumeKnockbackConfig: {fileID: 11400000, guid: c7879fc8bb71dfa45bf2af6c9dbb76a2, type: 2}
-  wallLayer:
-    serializedVersion: 2
-    m_Bits: 512
-  wallCastRadius: 0.62
   knockbackThreshold: 3
 --- !u!114 &813074782731325079
 MonoBehaviour:
@@ -189,7 +188,48 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 21ec9d56ccd4a584dbfcef3643620fa8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyBounce
-  config: {fileID: 11400000, guid: 499f24b0192b87042b17968a9291bdd6, type: 2}
+--- !u!114 &6671008113651138967
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3716927711885150832}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e26e864945eccd640af9431d1eb6dbc3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyMotor
+  wallLayer:
+    serializedVersion: 2
+    m_Bits: 512
+  radius: 0.62
+--- !u!114 &986969009788494135
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3716927711885150832}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30f2ac7accc98fa4193d52359c8bc549, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterStats
+  startingModifiers: []
+--- !u!114 &3509566455780058
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3716927711885150832}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8699e9efb53aead49b78518fe3d2cda9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterStateController
+  current: 0
 --- !u!1 &4451383772528534885
 GameObject:
   m_ObjectHideFlags: 0

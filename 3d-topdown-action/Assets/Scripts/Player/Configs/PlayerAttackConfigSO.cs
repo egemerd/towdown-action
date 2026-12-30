@@ -1,8 +1,8 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 /// <summary>
-/// Bir attack'in tüm verisi. İleride farklı silahlar, farklı combo hit'leri
-/// için birden fazla asset yaratılabilir.
+/// Bir attack'in tÃ¼m verisi. Ä°leride farklÄ± silahlar, farklÄ± combo hit'leri
+/// iÃ§in birden fazla asset yaratÄ±labilir.
 /// </summary>
 [CreateAssetMenu(fileName = "AttackData", menuName = "Combat/Attack Data", order = 3)]
 public class PlayerAttackConfigSO : ScriptableObject
@@ -11,6 +11,13 @@ public class PlayerAttackConfigSO : ScriptableObject
     public float damage = 10f;
     public float knockbackForce = 5f;
 
+    [Header("Crit")]
+    [Tooltip("Taban crit ÅŸansÄ± (0-1). Upgrade'ler bunun Ã¼stÃ¼ne eklenir.")]
+    [Range(0f, 1f)]
+    public float critChance = 0f;
+    [Tooltip("Crit vuruÅŸun hasar Ã§arpanÄ±.")]
+    public float critMultiplier = 1.5f;
+
     [Header("Hit Detection")]
     public float range = 1.5f;
     public float radius = 1.2f;
@@ -18,30 +25,30 @@ public class PlayerAttackConfigSO : ScriptableObject
     public LayerMask targetLayer;
 
     [Header("Timing")]
-    [Tooltip("Attack başladıktan sonra hit aktif olana kadar geçen süre. Anticipation fazı.")]
+    [Tooltip("Attack baÅŸladÄ±ktan sonra hit aktif olana kadar geÃ§en sÃ¼re. Anticipation fazÄ±.")]
     [Range(0f, 0.3f)]
     public float windupDuration = 0.06f;
 
-    [Tooltip("Hit'in aktif olduğu süre. Bu pencerede rakip vurulur.")]
+    [Tooltip("Hit'in aktif olduÄŸu sÃ¼re. Bu pencerede rakip vurulur.")]
     [Range(0.02f, 0.3f)]
     public float activeDuration = 0.10f;
 
-    [Tooltip("Attack bittikten sonra oyuncunun toparlanma süresi. Cancel window burada.")]
+    [Tooltip("Attack bittikten sonra oyuncunun toparlanma sÃ¼resi. Cancel window burada.")]
     [Range(0f, 0.6f)]
     public float recoveryDuration = 0.20f;
 
     [Header("Cancel Window")]
-    [Tooltip("Recovery'nin başından itibaren kaç saniye sonra cancel'a izin verilir. " +
-             "0 ise recovery boyunca cancel edilebilir. Süreden yüksek olursa cancel yok demektir.")]
+    [Tooltip("Recovery'nin baÅŸÄ±ndan itibaren kaÃ§ saniye sonra cancel'a izin verilir. " +
+             "0 ise recovery boyunca cancel edilebilir. SÃ¼reden yÃ¼ksek olursa cancel yok demektir.")]
     [Range(0f, 0.6f)]
     public float cancelWindowStart = 0.05f;
 
     [Header("Feel")]
-    [Tooltip("Hit landığında Time.timeScale'in düşürüleceği süre. 0 = hit stop yok.")]
+    [Tooltip("Hit landÄ±ÄŸÄ±nda Time.timeScale'in dÃ¼ÅŸÃ¼rÃ¼leceÄŸi sÃ¼re. 0 = hit stop yok.")]
     public float hitStopDuration = 0.06f;
     public float shakeMagnitude = 0.3f;
     public float shakeDuration = 0.15f;
 
-    // Toplam attack süresi — dış sistemler için kullanışlı
+    // Toplam attack sÃ¼resi â€” dÄ±ÅŸ sistemler iÃ§in kullanÄ±ÅŸlÄ±
     public float TotalDuration => windupDuration + activeDuration + recoveryDuration;
-}
+}

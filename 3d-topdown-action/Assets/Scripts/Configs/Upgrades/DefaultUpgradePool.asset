@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 567304eb0f466fc49b28cf3818880178, type: 3}
+  m_Name: DefaultUpgradePool
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradePoolSO
+  upgrades:
+  - {fileID: 11400000, guid: e625ac52ab202644ab9eb39a5960c8f8, type: 2}
+  - {fileID: 11400000, guid: 2ce3458a8ceac11489745f96cc6c7c90, type: 2}
+  - {fileID: 11400000, guid: 0f8f2c8bc6c4a7f4ab6b3626c0ec9c4e, type: 2}
+  - {fileID: 11400000, guid: 3541342f380a8c94d8724a7f4e4542ae, type: 2}
+  - {fileID: 11400000, guid: 9b7c189dac49cba44984c7e266ba894b, type: 2}
+  - {fileID: 11400000, guid: af96c22dce0726e438983f71045ba9e6, type: 2}
+  - {fileID: 11400000, guid: 57e551b9b556ab944a9a43daa5179f0b, type: 2}
+  - {fileID: 11400000, guid: 730ca477eb477ab4a92072ebcb7eff62, type: 2}
+  - {fileID: 11400000, guid: 40b21ff1e2197e6498f125abd2574244, type: 2}
+  - {fileID: 11400000, guid: 22940f59ae5b7f041bfccd92e3801ea8, type: 2}
+  - {fileID: 11400000, guid: 9bf390eab6f2acb4f871e19733c5fc9d, type: 2}
+  - {fileID: 11400000, guid: 294b08a4a44fce146bbc2245c6cfd208, type: 2}
+  - {fileID: 11400000, guid: 3cf41a5e17a6f3042b778f96f99fc03e, type: 2}
+  - {fileID: 11400000, guid: 824f19f4c9f7eef408747c81c1b1d9cd, type: 2}
+  commonWeight: 60
+  rareWeight: 30
+  epicWeight: 10

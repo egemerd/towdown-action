@@ -1,20 +1,26 @@
-using System.Collections;
+ï»¿using System.Collections;
 using UnityEngine;
 
+[RequireComponent(typeof(CharacterStats), typeof(CharacterStateController))]
 public class EnemyProjectileAttack : MonoBehaviour
 {
     [SerializeField] private GameObject projectilePrefab;
     [SerializeField] private float attackInterval = 2f;
+    [Tooltip("BoÅŸ bÄ±rakÄ±lÄ±rsa sahnedeki player hedef alÄ±nÄ±r.")]
     [SerializeField] private Transform playerTransform;
 
-    IDamageable damageable;
-
+    private IDamageable damageable;
+    private CharacterStats stats;
+    private CharacterStateController state;
     private Coroutine attackRoutine;
 
     private void Awake()
     {
         damageable = GetComponent<IDamageable>();
+        stats = GetComponent<CharacterStats>();
+        state = GetComponent<CharacterStateController>();
     }
+
     private void OnEnable()
     {
         attackRoutine = StartCoroutine(ProjectileAttackLoop());
@@ -29,36 +35,39 @@ public class EnemyProjectileAttack : MonoBehaviour
 
     private void OnDamageTaken(HitInfo info)
     {
-        // Hasar alýndýðýnda saldýrý döngüsünü sýfýrla
+        // Hasar alÄ±ndÄ±ÄŸÄ±nda saldÄ±rÄ± dÃ¶ngÃ¼sÃ¼nÃ¼ sÄ±fÄ±rla
         if (attackRoutine != null)
         {
             StopCoroutine(attackRoutine);
             attackRoutine = StartCoroutine(ProjectileAttackLoop());
         }
     }
+
     private IEnumerator ProjectileAttackLoop()
     {
         while (true)
         {
-            yield return new WaitForSeconds(attackInterval);
+            float attackSpeed = Mathf.Max(0.1f, stats.Evaluate(StatType.AttackSpeed, 1f));
+            yield return new WaitForSeconds(attackInterval / attackSpeed);
 
-            if (projectilePrefab == null || playerTransform == null) continue;
+            Transform target = EnemyTarget.Resolve(playerTransform);
+            if (projectilePrefab == null || target == null || !state.CanAct) continue;
 
-            FireProjectile();
+            FireProjectile(target);
         }
     }
 
-    private void FireProjectile()
+    private void FireProjectile(Transform target)
     {
         GameObject projectileObj = Instantiate(projectilePrefab, transform.position, Quaternion.identity);
 
         if (projectileObj.TryGetComponent<EnemyProjectile>(out var projectile))
         {
-            projectile.SetTarget(playerTransform.position);
+            projectile.Launch(target.position, stats);
         }
         else
         {
-            Debug.LogError("Projectile prefab'ýnda EnemyProjectile component'i yok!", projectileObj);
+            Debug.LogError("Projectile prefab'Ä±nda EnemyProjectile component'i yok!", projectileObj);
         }
     }
 }

@@ -1,14 +1,14 @@
-using System;
+ï»¿using System;
 using UnityEngine;
 
 public class AttackChainTracker : MonoBehaviour
 {
     [Header("Config")]
-    [Tooltip("Chain'in reset olması için gereken süre (son hit'ten itibaren).")]
+    [Tooltip("Chain'in reset olmasÄ± iÃ§in gereken sÃ¼re (son hit'ten itibaren).")]
     [SerializeField] private float chainResetTime = 2f;
     [SerializeField] private ChainMultiplierProfileSO multiplierProfile;
 
-    [Tooltip("Chain'in ulaşabileceği maksimum değer. Aşarsa sıfırlanır (chain tamamlandı).")]
+    [Tooltip("Chain'in son adÄ±mÄ± (finisher). Bundan sonraki hit 1. adÄ±mdan baÅŸlar.")]
     [SerializeField] private int maxChainIndex = 3;
 
     [Header("Debug (runtime)")]
@@ -16,10 +16,8 @@ public class AttackChainTracker : MonoBehaviour
     [SerializeField] private float chainIndexTimer = 0f;
     [SerializeField] private bool chainActive = false;
 
-    // References
-    private PlayerAttack playerAttack;
-
     // Public API
+    /// <summary>1 tabanlÄ±: ilk hit = 1, finisher = maxChainIndex. Chain yokken 0.</summary>
     public int CurrentChainIndex => currentChainIndex;
     public bool IsInChain => chainActive;
 
@@ -27,39 +25,16 @@ public class AttackChainTracker : MonoBehaviour
     public event Action<int> OnChainIndexChanged;
     public event Action OnChainReset;
 
-    private void Awake()
-    {
-        playerAttack = GetComponent<PlayerAttack>();
-    }
-
-    private void OnEnable()
-    {
-        //playerAttack.OnHitLanded += HandleAttackCounter;
-    }
-
-    private void OnDisable()
-    {
-        //playerAttack.OnHitLanded -= HandleAttackCounter;
-    }
-
     private void Update()
-    {
-        ChainTimer();
-    }
-
-    void ChainTimer()
     {
         if (!chainActive) return;
 
         chainIndexTimer += Time.deltaTime;
         if (chainIndexTimer > chainResetTime)
-        {
             ResetChain();
-        }
-
     }
 
-    void ResetChain()
+    public void ResetChain()
     {
         if (!chainActive) return;
 
@@ -68,56 +43,31 @@ public class AttackChainTracker : MonoBehaviour
         chainActive = false;
         OnChainReset?.Invoke();
     }
-    
-    void HandleAttackCounter(IDamageable damageable, HitInfo hitInfo)
-    {
-        AttackCounter();
-    }
 
-    public void AttackCounter()
+    /// <summary>
+    /// Ä°sabet eden her saldÄ±rÄ±da bir kez Ã§aÄŸrÄ±lÄ±r. Finisher'dan sonra doÄŸrudan 1. adÄ±ma dÃ¶ner.
+    /// </summary>
+    public void AdvanceChain()
     {
-        currentChainIndex++;
+        currentChainIndex = currentChainIndex >= maxChainIndex ? 1 : currentChainIndex + 1;
         chainIndexTimer = 0f;
         chainActive = true;
 
         OnChainIndexChanged?.Invoke(currentChainIndex);
-
-        if (currentChainIndex > maxChainIndex)
-        {
-            ResetChain();
-        }
     }
 
-    public void ForceReset()
-    {
-        ResetChain();
-    }
+    public float GetCurrentDamageMultiplier() =>
+        multiplierProfile != null ? multiplierProfile.GetDamageMultiplier(currentChainIndex) : 1f;
 
-    public float GetCurrentKnockbackMultiplier()
-    {
-        if (multiplierProfile == null) return 1f;
-        return multiplierProfile.GetKnockbackMultiplier(currentChainIndex);
-    }
-   
-    public bool IsCurrentAttackHeavyKnockback()
-    {
-        if (multiplierProfile == null) return false;
-        return multiplierProfile.IsHeavyKnockback(currentChainIndex);
-    }
+    public bool IsCurrentAttackHeavyKnockback() =>
+        multiplierProfile != null && multiplierProfile.IsHeavyKnockback(currentChainIndex);
 
-    public EnemyKnockbackConfigSO GetCurrentKnockbackConfig()
-    {
-        if (multiplierProfile == null) return null;    
-        return multiplierProfile.GetKnockbackConfig(currentChainIndex);
-    }
+    public EnemyKnockbackConfigSO GetCurrentKnockbackConfig() =>
+        multiplierProfile != null ? multiplierProfile.GetKnockbackConfig(currentChainIndex) : null;
 
     /// <summary>
-    /// Burası eger enemy dashteyse knockback olması iciin kullanılacak
+    /// Hedef counter'lanabilir durumdaysa (Ã¶r. dash atan enemy) chain adÄ±mÄ±ndan baÄŸÄ±msÄ±z kullanÄ±lÄ±r.
     /// </summary>
-
-    public EnemyKnockbackConfigSO GetHeavyKnockbackConfig()
-    {
-        if (multiplierProfile == null) return null;
-        return multiplierProfile.GetHeavyKnockbackConfig();
-    }
+    public EnemyKnockbackConfigSO GetHeavyKnockbackConfig() =>
+        multiplierProfile != null ? multiplierProfile.GetHeavyKnockbackConfig() : null;
 }

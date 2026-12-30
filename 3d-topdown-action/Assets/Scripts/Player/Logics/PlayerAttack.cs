@@ -12,6 +12,7 @@ public enum AttackState
     Recovery
 }
 
+[RequireComponent(typeof(CharacterStats), typeof(CharacterStateController), typeof(CombatEvents))]
 public class PlayerAttack : MonoBehaviour
 {
     [Header("Config")]
@@ -26,24 +27,24 @@ public class PlayerAttack : MonoBehaviour
     [SerializeField] private MonoBehaviour aimSourceComponent;   // MonoBehaviour ki inspector'da atansın
     private IAimSource aimSource;
 
-    
-
     // Cached references
-    private PlayerInput playerInput;
     private InputAction attackAction;
     private PlayerMovement playerMovement;
     private AttackChainTracker chainTracker;
+    private CharacterStats stats;
+    private CharacterStateController state;
+    private CombatEvents combatEvents;
+
     // State
     public AttackState CurrentState { get; private set; } = AttackState.Idle;
     private Coroutine attackRoutine;
 
-    // Bir attack içinde aynı düşmana birden fazla vurmamak için — active fazın başında
-    // clear edilir, active fazında bulunan düşmanlar buraya eklenir.
+    // Bir attack içinde aynı düşmana birden fazla vurmamak için
     private readonly HashSet<IDamageable> alreadyHitThisAttack = new HashSet<IDamageable>();
+    private readonly Collider[] hitBuffer = new Collider[32];
 
-    // Cancel window kontrolü
-    private float recoveryStartTime;
-    private bool canCancelRecovery;
+    // Chain savuruş başına bir kez ilerler, kaç düşmana değdiği önemli değil
+    private bool chainAdvancedThisAttack;
 
     // Events — dış sistemler subscribe olur
     public event Action<PlayerAttackConfigSO> OnAttackStarted;
@@ -54,23 +55,27 @@ public class PlayerAttack : MonoBehaviour
     public event Action OnAttackCompleted;
     public event Action OnAttackCancelled;
 
-    // Public queryable state — Movement, Dash bakar
     public bool IsAttacking => CurrentState != AttackState.Idle;
-    public bool CanCancel =>
-    CurrentState == AttackState.Windup ||
-    (CurrentState == AttackState.Recovery && canCancelRecovery);
 
+    /// <summary>Statlar uygulanmış crit değerleri. Skill'ler de bunları kullanır.</summary>
+    public float CritChance => stats.Evaluate(StatType.CritChance, attackData.critChance);
+    public float CritMultiplier => stats.Evaluate(StatType.CritDamage, attackData.critMultiplier);
 
     private void Awake()
     {
-        playerInput = GetComponent<PlayerInput>();
         playerMovement = GetComponent<PlayerMovement>();
         chainTracker = GetComponent<AttackChainTracker>();
+        stats = GetComponent<CharacterStats>();
+        state = GetComponent<CharacterStateController>();
+        combatEvents = GetComponent<CombatEvents>();
+
         aimSource = aimSourceComponent as IAimSource;
         if (aimSource == null && aimSourceComponent != null)
             Debug.LogError($"{aimSourceComponent.GetType().Name} IAimSource implement etmiyor!", this);
 
         if (playerFacing == null) playerFacing = GetComponent<PlayerFacing>();
+
+        PlayerInput playerInput = GetComponent<PlayerInput>();
         if (playerInput != null)
             attackAction = playerInput.actions["BasicAttack"];
 
@@ -81,37 +86,52 @@ public class PlayerAttack : MonoBehaviour
             attackVisual.SetActive(false);
     }
 
+    private void OnEnable() => state.OnStateChanged += HandleStateChanged;
+
+    private void OnDisable()
+    {
+        state.OnStateChanged -= HandleStateChanged;
+        if (IsAttacking)
+        {
+            AbortAttack();
+            state.Exit(CharacterState.Attacking);
+        }
+    }
+
     private void Update()
     {
         // Input kaydı — oyuncu bastıysa buffer'a yaz
         if (attackAction != null && attackAction.triggered)
             attackBuffer.RegisterInput();
 
-        // Buffer'da input var ve şu an başlayabilir miyiz? — başlat
-        if (attackBuffer.HasBufferedInput && CanStartNewAttack())
+        // Buffer'da input var ve karakter müsait mi? — başlat
+        if (attackBuffer.HasBufferedInput && attackData != null && state.TryEnter(CharacterState.Attacking))
         {
             attackBuffer.ConsumeInput();
-            StartAttack();
+            attackRoutine = StartCoroutine(AttackSequence(attackData));
         }
     }
 
-    private void StartAttack()
+    /// <summary>Dash, skill, stun veya ölüm saldırıyı kestiyse arkasını topla.</summary>
+    private void HandleStateChanged(CharacterState previous, CharacterState next)
     {
-        if (attackData == null) return;
-        if (attackRoutine != null) StopCoroutine(attackRoutine);
-        attackRoutine = StartCoroutine(AttackSequence(attackData));
-    }
+        if (previous == CharacterState.Attacking && next != CharacterState.Free)
+            AbortAttack();
 
-    private bool CanStartNewAttack()
-    {
-        if (CurrentState == AttackState.Idle) return true;
-        // Combo için hazır: if (CurrentState == AttackState.Recovery && canCancelRecovery) return true;
-        return false;
+        if (next == CharacterState.Dead)
+            attackBuffer.Clear();
     }
 
     private IEnumerator AttackSequence(PlayerAttackConfigSO data)
     {
         OnAttackStarted?.Invoke(data);
+
+        // Saldırı hızı tüm fazları birlikte kısaltır. Savuruş ortasında değişmesin diye baştan okunur.
+        float speed = Mathf.Max(0.1f, stats.Evaluate(StatType.AttackSpeed, 1f));
+        float windup = data.windupDuration / speed;
+        float active = data.activeDuration / speed;
+        float recovery = data.recoveryDuration / speed;
+        float cancelStart = data.cancelWindowStart / speed;
 
         Vector3 aimDir = GetAimDirection();
         if (aimDir.sqrMagnitude > 0.01f)
@@ -122,19 +142,22 @@ public class PlayerAttack : MonoBehaviour
 
         // ─── WINDUP ───
         CurrentState = AttackState.Windup;
+        state.IsInterruptible = true;
         OnWindupStarted?.Invoke(data);
         if (attackVisual != null) attackVisual.SetActive(true);
-        yield return new WaitForSeconds(data.windupDuration);
+        yield return new WaitForSeconds(windup);
 
         // ─── ACTIVE ───
         CurrentState = AttackState.Active;
+        state.IsInterruptible = false;
         OnActiveStarted?.Invoke(data);
         alreadyHitThisAttack.Clear();
+        chainAdvancedThisAttack = false;
 
         // Active fazı boyunca her frame hit detection yap.
         // Bu sayede fast-moving enemy active pencereye girerse yakalanır.
         float activeElapsed = 0f;
-        while (activeElapsed < data.activeDuration)
+        while (activeElapsed < active)
         {
             PerformHitDetection(data);
             activeElapsed += Time.deltaTime;
@@ -146,34 +169,27 @@ public class PlayerAttack : MonoBehaviour
         OnRecoveryStarted?.Invoke(data);
         if (attackVisual != null) attackVisual.SetActive(false);
 
-        recoveryStartTime = Time.time;
-        canCancelRecovery = false;
-
         float recoveryElapsed = 0f;
-        while (recoveryElapsed < data.recoveryDuration)
+        while (recoveryElapsed < recovery)
         {
-            // Cancel window kontrolü — süre geçtiyse cancel'a izin ver
-            if (!canCancelRecovery && recoveryElapsed >= data.cancelWindowStart)
-                canCancelRecovery = true;
+            // Cancel window — süre geçtiyse dash/skill saldırıyı kesebilir
+            state.IsInterruptible = recoveryElapsed >= cancelStart;
 
             recoveryElapsed += Time.deltaTime;
             yield return null;
         }
 
         // ─── DONE ───
-        CurrentState = AttackState.Idle;
-        canCancelRecovery = false;
-
         Vector3 moveDir = playerMovement != null ? playerMovement.CurrentVelocity : Vector3.zero;
         moveDir.y = 0f;
         if (moveDir.sqrMagnitude > 0.01f)
             playerFacing.SnapToDirection(moveDir);
 
-        playerFacing.ClearOverride();
-
-        playerFacing.ClearOverride();
-        OnAttackCompleted?.Invoke();
+        CurrentState = AttackState.Idle;
         attackRoutine = null;
+        playerFacing.ClearOverride();
+        state.Exit(CharacterState.Attacking);
+        OnAttackCompleted?.Invoke();
     }
 
     private Vector3 GetAimDirection()
@@ -185,77 +201,77 @@ public class PlayerAttack : MonoBehaviour
 
     private void PerformHitDetection(PlayerAttackConfigSO data)
     {
-        // Attack merkezini hesapla — player'ın forward'una göre offset uygula
-        Vector3 attackCenter = transform.position
-                              + transform.forward * data.range
-                              + transform.rotation * data.offset;
+        float rangeMultiplier = stats.Evaluate(StatType.AttackRange, 1f);
+        Vector3 attackCenter = GetAttackCenter(data, rangeMultiplier);
 
-        Collider[] hits = Physics.OverlapSphere(attackCenter, data.radius, data.targetLayer);
+        int count = Physics.OverlapSphereNonAlloc(
+            attackCenter, data.radius * rangeMultiplier, hitBuffer, data.targetLayer);
 
-        bool hitNewEnemy = false;
-        bool canKnockbackAttack = false;
-        foreach (var col in hits)
+        for (int i = 0; i < count; i++)
         {
-            if (col.TryGetComponent<IDamageable>(out var checkDamageable) && !alreadyHitThisAttack.Contains(checkDamageable))
-            {
-                hitNewEnemy = true;
-                canKnockbackAttack = col.TryGetComponent<EnemyDashAttack>(out var enemyDashAttack) && enemyDashAttack.CanBounceAttackInDash;
-                break; // Bir tane yeni hedef bulmamız chain'i artırmak için yeterli
-            }
-        }
-
-        // 2. EĞER YENİ BİRİNE DEĞDİYSEK: HitInfo oluşturulmadan ÖNCE index'i artır!
-        if (hitNewEnemy && chainTracker != null)
-        {
-            chainTracker.AttackCounter();
-        }
-
-        // 3. ŞİMDİ EN GÜNCEL CONFIG'İ ÇEKİYORUZ (Index zaten bir üst satırda artmış oldu)
-        EnemyKnockbackConfigSO enemyKnockbackConfigSO;
-        
-        if (canKnockbackAttack)
-        {
-            enemyKnockbackConfigSO = chainTracker != null ? chainTracker.GetHeavyKnockbackConfig() : null;
-            
-        }
-        else
-        {
-            enemyKnockbackConfigSO = chainTracker != null ? chainTracker.GetCurrentKnockbackConfig() : null;
-        }
-            
-
-        foreach (var col in hits)
-        {
+            Collider col = hitBuffer[i];
             if (!col.TryGetComponent<IDamageable>(out var damageable)) continue;
-            //if (!damageable.IsAlive) continue;
-            if (alreadyHitThisAttack.Contains(damageable)) continue;
+            if (!damageable.IsAlive) continue;
+            if (!alreadyHitThisAttack.Add(damageable)) continue;
 
-            // Bu hit için özel HitInfo yarat — direction ve position her enemy için farklı
-            Vector3 hitPos = col.ClosestPoint(transform.position);
+            // HitInfo oluşturulmadan ÖNCE chain'i ilerlet ki bu hit güncel adımın değerlerini kullansın
+            if (!chainAdvancedThisAttack)
+            {
+                chainAdvancedThisAttack = true;
+                if (chainTracker != null) chainTracker.AdvanceChain();
+            }
 
-            HitInfo info = HitInfo.FromAttack(
-                source: transform.position,
-                target: hitPos,
-                damage: data.damage,
-                knockback: data.knockbackForce,
-                knockbackConfig: enemyKnockbackConfigSO,
-                chainIndex: chainTracker != null ? chainTracker.CurrentChainIndex : 0,
-                isKnockedAttack: canKnockbackAttack || (chainTracker != null && chainTracker.IsCurrentAttackHeavyKnockback())
-            );
-
+            HitInfo info = BuildHit(data, col);
             damageable.TakeDamage(info);
-            alreadyHitThisAttack.Add(damageable);
-
             OnHitLanded?.Invoke(damageable, info);
         }
     }
 
-
-
-    public bool TryCancelAttack()
+    /// <summary>Hit her hedef için ayrı kurulur: counter durumu ve yön hedefe göre değişir.</summary>
+    private HitInfo BuildHit(PlayerAttackConfigSO data, Collider target)
     {
-        if (!CanCancel) return false;
+        bool countered = target.TryGetComponent<ICounterable>(out var counterable) && counterable.IsCounterable;
 
+        int chainIndex = 0;
+        float chainDamage = 1f;
+        bool heavy = countered;
+        EnemyKnockbackConfigSO knockbackConfig = null;
+
+        if (chainTracker != null)
+        {
+            chainIndex = chainTracker.CurrentChainIndex;
+            chainDamage = chainTracker.GetCurrentDamageMultiplier();
+            heavy |= chainTracker.IsCurrentAttackHeavyKnockback();
+            knockbackConfig = heavy
+                ? chainTracker.GetHeavyKnockbackConfig()
+                : chainTracker.GetCurrentKnockbackConfig();
+        }
+
+        bool critical = UnityEngine.Random.value < CritChance;
+        float damage = stats.Evaluate(StatType.AttackDamage, data.damage) * chainDamage;
+        if (critical) damage *= CritMultiplier;
+
+        HitInfo info = HitInfo.FromAttack(
+            source: transform.position,
+            target: target.ClosestPoint(transform.position),
+            damage: damage,
+            knockback: stats.Evaluate(StatType.KnockbackForce, data.knockbackForce),
+            knockbackConfig: knockbackConfig,
+            chainIndex: chainIndex,
+            isKnockedAttack: heavy
+        );
+        info.isCritical = critical;
+        info.instigator = combatEvents;
+        return info;
+    }
+
+    private Vector3 GetAttackCenter(PlayerAttackConfigSO data, float rangeMultiplier) =>
+        transform.position
+        + transform.forward * (data.range * rangeMultiplier)
+        + transform.rotation * data.offset;
+
+    private void AbortAttack()
+    {
         if (attackRoutine != null)
         {
             StopCoroutine(attackRoutine);
@@ -263,40 +279,19 @@ public class PlayerAttack : MonoBehaviour
         }
 
         CurrentState = AttackState.Idle;
-        canCancelRecovery = false;
-        alreadyHitThisAttack.Clear();  // ← YENİ
+        alreadyHitThisAttack.Clear();
+        playerFacing.ClearOverride();
         if (attackVisual != null) attackVisual.SetActive(false);
 
         OnAttackCancelled?.Invoke();
-        return true;
-    }
-
-    public void ForceStopAttack()
-    {
-        if (attackRoutine != null)
-        {
-            StopCoroutine(attackRoutine);
-            attackRoutine = null;
-        }
-
-        CurrentState = AttackState.Idle;
-        canCancelRecovery = false;
-        alreadyHitThisAttack.Clear();
-        attackBuffer.Clear();
-
-        if (attackVisual != null) attackVisual.SetActive(false);
     }
 
     private void OnDrawGizmos()
     {
         if (attackData == null) return;
 
+        float rangeMultiplier = stats != null ? stats.Evaluate(StatType.AttackRange, 1f) : 1f;
         Gizmos.color = CurrentState == AttackState.Active ? Color.red : Color.yellow;
-        Vector3 center = transform.position
-                        + transform.forward * attackData.range
-                        + transform.rotation * attackData.offset;
-        Gizmos.DrawWireSphere(center, attackData.radius);
+        Gizmos.DrawWireSphere(GetAttackCenter(attackData, rangeMultiplier), attackData.radius * rangeMultiplier);
     }
-
 }
-

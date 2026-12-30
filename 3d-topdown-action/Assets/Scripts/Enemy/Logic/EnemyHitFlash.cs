@@ -1,57 +1,78 @@
-using System.Collections;
+ï»¿using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Enemy hit alýnca material rengini kýsa süre flash ettirir.
-/// EnemyHealth.OnDamageTaken event'ini dinler — EnemyCore koordine eder.
-///
-/// Material'ýn shader'ýnda bir "_HitFlash" property'si olmasý best case, ama fallback:
-/// mesh renderer'ýn material color'unu doðrudan manipulate eder.
+/// Enemy hit alÄ±nca material rengini kÄ±sa sÃ¼re flash ettirir. EnemyCore tetikler.
+/// Projedeki toon shader'lar rengi _MainColor'da, URP shader'larÄ± _BaseColor'da tutar; ikisi de desteklenir.
 /// </summary>
 public class EnemyHitFlash : MonoBehaviour
 {
     [Header("References")]
-    [Tooltip("Flash uygulanacak renderer. Boþsa child'daki ilk MeshRenderer aranýr.")]
+    [Tooltip("Flash uygulanacak renderer. BoÅŸsa child'lardaki tÃ¼m mesh'lere uygulanÄ±r.")]
     [SerializeField] private Renderer targetRenderer;
 
     [Header("Config")]
-    [Tooltip("Default flash profili. Attack profile verilmezse bu kullanýlýr.")]
+    [Tooltip("Default flash profili. Attack profile verilmezse bu kullanÄ±lÄ±r.")]
     [SerializeField] private HitFeedbackProfileSO defaultProfile;
 
-    // MaterialPropertyBlock — GPU instancing bozmaz, shared material'ý bozmaz
-    private MaterialPropertyBlock mpb;
-    private Color originalColor;
-    private Coroutine flashRoutine;
+    private struct FlashTarget
+    {
+        public Renderer renderer;
+        public int colorProperty;
+        public Color originalColor;
+    }
 
+    private static readonly int MainColorID = Shader.PropertyToID("_MainColor");
     private static readonly int BaseColorID = Shader.PropertyToID("_BaseColor");
+
+    private readonly List<FlashTarget> targets = new List<FlashTarget>();
+
+    // MaterialPropertyBlock â€” shared material'Ä± bozmaz
+    private MaterialPropertyBlock mpb;
+    private Coroutine flashRoutine;
 
     private void Awake()
     {
-        if (targetRenderer == null)
-            targetRenderer = GetComponentInChildren<Renderer>();
+        mpb = new MaterialPropertyBlock();
 
-        if (targetRenderer == null)
+        if (targetRenderer != null)
         {
-            Debug.LogError("EnemyHitFlash: Renderer bulunamadý!", this);
-            return;
+            AddTarget(targetRenderer);
+        }
+        else
+        {
+            foreach (Renderer r in GetComponentsInChildren<Renderer>())
+                if (r is MeshRenderer || r is SkinnedMeshRenderer) AddTarget(r);
         }
 
-        mpb = new MaterialPropertyBlock();
-        targetRenderer.GetPropertyBlock(mpb);
+        if (targets.Count == 0)
+            Debug.LogError("EnemyHitFlash: _MainColor veya _BaseColor kullanan renderer bulunamadÄ±!", this);
+    }
 
-        // Orijinal rengi shader'dan al
-        if (targetRenderer.sharedMaterial.HasProperty(BaseColorID))
-            originalColor = targetRenderer.sharedMaterial.GetColor(BaseColorID);
-        else
-            originalColor = Color.white;
+    private void AddTarget(Renderer r)
+    {
+        Material material = r.sharedMaterial;
+        if (material == null) return;
+
+        int property;
+        if (material.HasProperty(MainColorID)) property = MainColorID;
+        else if (material.HasProperty(BaseColorID)) property = BaseColorID;
+        else return;
+
+        targets.Add(new FlashTarget
+        {
+            renderer = r,
+            colorProperty = property,
+            originalColor = material.GetColor(property)
+        });
     }
 
     /// <summary>
-    /// Flash tetikle. Profile verilmezse defaultProfile kullanýlýr.
+    /// Flash tetikle. Profile verilmezse defaultProfile kullanÄ±lÄ±r.
     /// </summary>
     public void Flash(HitFeedbackProfileSO profile = null)
     {
-        if (targetRenderer == null) return;
         HitFeedbackProfileSO p = profile != null ? profile : defaultProfile;
         if (p == null) return;
 
@@ -61,29 +82,31 @@ public class EnemyHitFlash : MonoBehaviour
 
     private IEnumerator FlashRoutine(HitFeedbackProfileSO profile)
     {
-        // Peak — anlýk flash rengi
-        SetColor(profile.flashColor);
+        // Peak â€” anlÄ±k flash rengi
+        SetBlend(profile.flashColor, 0f);
         yield return new WaitForSecondsRealtime(profile.flashHoldDuration);
 
-        // Fade back — smooth geri dönüþ
+        // Fade back â€” smooth geri dÃ¶nÃ¼ÅŸ
         float elapsed = 0f;
         while (elapsed < profile.flashFadeDuration)
         {
             elapsed += Time.unscaledDeltaTime;
-            float t = elapsed / profile.flashFadeDuration;
-            Color current = Color.Lerp(profile.flashColor, originalColor, t);
-            SetColor(current);
+            SetBlend(profile.flashColor, elapsed / profile.flashFadeDuration);
             yield return null;
         }
 
-        SetColor(originalColor);
+        SetBlend(profile.flashColor, 1f);
         flashRoutine = null;
     }
 
-    private void SetColor(Color color)
+    /// <summary>t = 0 flash rengi, t = 1 orijinal renk.</summary>
+    private void SetBlend(Color flashColor, float t)
     {
-        targetRenderer.GetPropertyBlock(mpb);
-        mpb.SetColor(BaseColorID, color);
-        targetRenderer.SetPropertyBlock(mpb);
+        foreach (FlashTarget target in targets)
+        {
+            target.renderer.GetPropertyBlock(mpb);
+            mpb.SetColor(target.colorProperty, Color.Lerp(flashColor, target.originalColor, t));
+            target.renderer.SetPropertyBlock(mpb);
+        }
     }
 }

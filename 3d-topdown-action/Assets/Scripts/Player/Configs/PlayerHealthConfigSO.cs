@@ -1,13 +1,13 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 [CreateAssetMenu(fileName = "PlayerHealthConfig", menuName = "Player/Health Config", order = 2)]
 public class PlayerHealthConfigSO : ScriptableObject
 {
     [Header("Health")]
-    [Tooltip("Player'ýn maksimum caný")]
+    [Tooltip("Player'Ä±n maksimum canÄ±")]
     public float maxHealth = 100f;
 
     [Header("Invulnerability")]
-    [Tooltip("Hasar aldýktan sonra kaç saniye boyunca hasar almasýn")]
+    [Tooltip("Hasar aldÄ±ktan sonra kaÃ§ saniye boyunca hasar almasÄ±n")]
     public float invulnerabilityDuration = 1f;
-}
+}

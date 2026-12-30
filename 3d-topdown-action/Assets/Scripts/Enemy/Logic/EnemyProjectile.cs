@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class EnemyProjectile : MonoBehaviour
 {
@@ -8,11 +8,14 @@ public class EnemyProjectile : MonoBehaviour
     [SerializeField] private LayerMask playerLayer;
 
     private Vector3 direction;
+    private float finalDamage;
 
-    public void SetTarget(Vector3 targetPosition)
+    /// <summary>Hasar, atıldığı andaki enemy statlarıyla belirlenir. Enemy ölse de mermi değişmez.</summary>
+    public void Launch(Vector3 targetPosition, CharacterStats ownerStats)
     {
         direction = (targetPosition - transform.position).normalized;
         transform.rotation = Quaternion.LookRotation(direction);
+        finalDamage = ownerStats != null ? ownerStats.Evaluate(StatType.AttackDamage, damage) : damage;
 
         Destroy(gameObject, lifetime);
     }
@@ -31,10 +34,10 @@ public class EnemyProjectile : MonoBehaviour
             HitInfo info = HitInfo.FromAttack(
                 source: transform.position - direction,
                 target: other.ClosestPoint(transform.position),
-                damage: damage,
+                damage: finalDamage,
                 knockback: 0f,
                 knockbackConfig: null,
-                chainIndex: 0f,
+                chainIndex: 0,
                 isKnockedAttack: false
             );
             damageable.TakeDamage(info);

@@ -1,9 +1,9 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 public class MouseAimSource : MonoBehaviour, IAimSource
 {
     [SerializeField] private Camera cam;
-    [Tooltip("Mouse world position'unu bulmak için kullanýlan zemin Y'si")]
+    [Tooltip("Mouse world position'unu bulmak iÃ§in kullanÄ±lan zemin Y'si")]
     [SerializeField] private float groundY = 0f;
 
     private void Awake()
@@ -37,7 +37,7 @@ public class MouseAimSource : MonoBehaviour, IAimSource
         return Vector3.zero;
     }
 
-    // Editor'de mouse'un world position'unu göster — debug için
+    // Editor'de mouse'un world position'unu gÃ¶ster â€” debug iÃ§in
     private void OnDrawGizmos()
     {
         if (!Application.isPlaying || cam == null) return;
@@ -45,4 +45,4 @@ public class MouseAimSource : MonoBehaviour, IAimSource
         Gizmos.color = Color.cyan;
         Gizmos.DrawWireSphere(mp, 0.2f);
     }
-}
+}

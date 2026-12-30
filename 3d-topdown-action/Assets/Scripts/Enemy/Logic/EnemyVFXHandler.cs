@@ -92,6 +92,8 @@ public class EnemyVFXHandler : MonoBehaviour
     {
         if (config == null || config.knockbackTrailPrefab == null) return;
 
+        HandleKnockbackEnd(); // önceki savrulma bitmeden yeni vuruş geldiyse eski trail'i bırak
+
         // Trail enemy'ye attach edilir — pozisyonu takip etsin
         knockbackTrailInstance = Instantiate(config.knockbackTrailPrefab, transform.position,
                                               Quaternion.identity, transform);
@@ -142,4 +144,4 @@ public class EnemyVFXHandler : MonoBehaviour
         // GameObject instance = VFXPool.Instance.Spawn(prefab, position, rotation);
         // VFXPool.Instance.Return(instance, lifetime);
     }
-}
+}

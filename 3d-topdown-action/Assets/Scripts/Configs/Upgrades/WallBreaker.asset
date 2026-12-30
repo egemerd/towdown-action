@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5b4b33263589e348adf01bc7444870b, type: 3}
+  m_Name: WallBreaker
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeSO
+  displayName: "Duvar K\u0131ran"
+  description: "Savurdu\u011Fun d\xFC\u015Fman her duvara \xE7arp\u0131\u015F\u0131nda
+    10 hasar al\u0131r."
+  icon: {fileID: 0}
+  rarity: 1
+  maxStacks: 3
+  prerequisites: []
+  modifiers: []
+  effects:
+  - {fileID: 11400000, guid: 520cb3cae55c1e442b4907022acb5370, type: 2}
