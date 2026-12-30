@@ -21,6 +21,9 @@ public class AttackChainTracker : MonoBehaviour
     public int CurrentChainIndex => currentChainIndex;
     public bool IsInChain => chainActive;
 
+    /// <summary>Şu anki adım chain'in son adımı mı?</summary>
+    public bool IsFinisher => chainActive && currentChainIndex == maxChainIndex;
+
     /// <summary>Sıradaki isabet chain'in son adımı mı? Savuruş efekti vuruştan önce seçildiği için gerekli.</summary>
     public bool IsNextFinisher => currentChainIndex == maxChainIndex - 1;
 
