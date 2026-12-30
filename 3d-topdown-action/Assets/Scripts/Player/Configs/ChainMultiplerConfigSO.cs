@@ -21,11 +21,11 @@ public class ChainMultiplierProfileSO : ScriptableObject
     [Tooltip("Chain step'e göre damage çarpanı.")]
     public float[] damageMultipliers = new float[] { 1f, 1f, 1.5f };
 
-    [Header("— Hit Feel (ileride) —")]
-    [Tooltip("Chain step'e göre hitstop süresi çarpanı. Şimdi kullanılmıyor.")]
+    [Header("— Hit Feel —")]
+    [Tooltip("Chain step'e göre hitstop süresi çarpanı.")]
     public float[] hitStopMultipliers = new float[] { 1f, 1f, 2f };
 
-    [Tooltip("Chain step'e göre shake şiddeti çarpanı. Şimdi kullanılmıyor.")]
+    [Tooltip("Chain step'e göre shake şiddeti çarpanı.")]
     public float[] shakeMagnitudeMultipliers = new float[] { 1f, 1f, 1.5f };
 
     private bool HasKnockbackConfigs => knockbackConfigs != null && knockbackConfigs.Length > 0;

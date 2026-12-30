@@ -1,8 +1,8 @@
 ﻿using UnityEngine;
 
 /// <summary>
-/// Enemy'nin VFX olaylarını yönetir. EnemyHealth ve EnemyKnockback event'lerine
-/// subscribe olur, VFXProfile'daki prefab'ları spawn eder.
+/// Enemy'nin VFX olaylarını yönetir. EnemyHealth, EnemyKnockback ve saldırı event'lerine
+/// subscribe olur, VFXConfig'deki efektleri oynatır.
 ///
 /// Profile enemy başına Inspector'dan atanır. Aynı profile birden fazla enemy
 /// tarafından paylaşılabilir (SO instance shared).
@@ -13,9 +13,10 @@ public class EnemyVFXHandler : MonoBehaviour
     [Tooltip("Bu enemy'nin VFX preset'i. Boşsa VFX spawn edilmez.")]
     [SerializeField] private VFXConfigSO config;
 
-
     private EnemyHealth health;
     private EnemyKnockback knockback;
+    private EnemyDashAttack dashAttack;             // opsiyonel
+    private EnemyProjectileAttack projectileAttack; // opsiyonel
 
     [Header("Idle VFX (opsiyonel)")]
     [Tooltip("Idle VFX'in enemy'ye attach olacağı transform. Boşsa enemy transform'u kullanılır.")]
@@ -24,11 +25,15 @@ public class EnemyVFXHandler : MonoBehaviour
     // Runtime state
     private GameObject idleVFXInstance;
     private GameObject knockbackTrailInstance;
+    private VfxPlayer.Handle chargeVfx;
+    private Vector3 lastPuffPosition;
 
     private void Awake()
     {
-        if (health == null) health = GetComponent<EnemyHealth>();
-        if (knockback == null) knockback = GetComponent<EnemyKnockback>();
+        health = GetComponent<EnemyHealth>();
+        knockback = GetComponent<EnemyKnockback>();
+        dashAttack = GetComponent<EnemyDashAttack>();
+        projectileAttack = GetComponent<EnemyProjectileAttack>();
         if (idleVFXAnchor == null) idleVFXAnchor = transform;
     }
 
@@ -44,7 +49,17 @@ public class EnemyVFXHandler : MonoBehaviour
         {
             knockback.OnKnockbackApplied += HandleKnockbackStart;
             knockback.OnKnockbackEnded += HandleKnockbackEnd;
+            knockback.OnWallHit += HandleWallHit;
         }
+
+        if (dashAttack != null)
+        {
+            dashAttack.OnPrepareStarted += HandleDashPrepare;
+            dashAttack.OnDashStarted += HandleDashStarted;
+            dashAttack.OnPrepareCancelled += HandleDashCancelled;
+        }
+
+        if (projectileAttack != null) projectileAttack.OnFired += HandleFired;
 
         SpawnIdleVFX();
     }
@@ -61,35 +76,108 @@ public class EnemyVFXHandler : MonoBehaviour
         {
             knockback.OnKnockbackApplied -= HandleKnockbackStart;
             knockback.OnKnockbackEnded -= HandleKnockbackEnd;
+            knockback.OnWallHit -= HandleWallHit;
         }
 
+        if (dashAttack != null)
+        {
+            dashAttack.OnPrepareStarted -= HandleDashPrepare;
+            dashAttack.OnDashStarted -= HandleDashStarted;
+            dashAttack.OnPrepareCancelled -= HandleDashCancelled;
+        }
+
+        if (projectileAttack != null) projectileAttack.OnFired -= HandleFired;
+
+        chargeVfx.Stop();
         CleanupIdleVFX();
+    }
+
+    private void Update()
+    {
+        if (config == null || config.knockbackPuff == null) return;
+        if (knockback == null || !knockback.IsKnockedBack || !health.IsAlive) return;
+
+        Vector3 moved = transform.position - lastPuffPosition;
+        if (moved.sqrMagnitude < config.knockbackPuffSpacing * config.knockbackPuffSpacing) return;
+
+        VfxPlayer.Play(config.knockbackPuff, lastPuffPosition, -moved);
+        lastPuffPosition = transform.position;
     }
 
     // ─── HIT VFX ───
     private void HandleDamageTaken(HitInfo info)
     {
-        if (config == null || config.hitVFXPrefab == null) return;
+        if (config == null) return;
 
+        // Zehir gibi yönsüz hasarlarda da çalışsın
+        Vector3 direction = info.hitDirection.sqrMagnitude > 0.001f ? info.hitDirection : transform.forward;
+
+        if (config.hitVFXPrefab != null)
+            SpawnHitPrefab(info.hitPosition, direction);
+
+        bool heavy = info.isKnockedAttack || info.isCritical;
+        VfxPlayer.Play(heavy && config.heavyHit != null ? config.heavyHit : config.hit, info.hitPosition, direction);
+        if (heavy) VfxPlayer.Play(config.heavyHitGround, transform.position);
+    }
+
+    private void SpawnHitPrefab(Vector3 position, Vector3 direction)
+    {
         Quaternion rotation = config.alignHitVFXToDirection
-            ? Quaternion.LookRotation(info.hitDirection, Vector3.up)
+            ? Quaternion.LookRotation(direction, Vector3.up)
             : Quaternion.identity;
 
-        SpawnVFX(config.hitVFXPrefab, info.hitPosition, rotation, config.hitVFXLifetime);
+        Destroy(Instantiate(config.hitVFXPrefab, position, rotation), config.hitVFXLifetime);
     }
 
     // ─── DEATH VFX ───
     private void HandleDied()
     {
-        if (config == null || config.deathVFXPrefab == null) return;
+        chargeVfx.Stop();
+        if (config == null) return;
 
-        SpawnVFX(config.deathVFXPrefab, transform.position, Quaternion.identity, config.deathVFXLifetime);
+        if (config.deathVFXPrefab != null)
+            Destroy(Instantiate(config.deathVFXPrefab, transform.position, Quaternion.identity), config.deathVFXLifetime);
+
         CleanupIdleVFX();
+
+        if (config.death == null) return;
+
+        // Patlamanın ilk kareleri gövdeyi örter, gövde o anda yok olur
+        VfxPlayer.Play(config.death, transform.position);
+        VfxPlayer.Play(config.deathGround, transform.position);
+        foreach (Renderer r in GetComponentsInChildren<Renderer>()) r.enabled = false;
+    }
+
+    // ─── WALL SLAM ───
+    private void HandleWallHit(WallHitContext hit)
+    {
+        if (config == null || !health.IsAlive || hit.incomingVelocity.magnitude < config.wallSlamMinSpeed) return;
+        VfxPlayer.Play(config.wallSlam, hit.hitPoint, hit.hitNormal);
+    }
+
+    // ─── SALDIRI ───
+    private void HandleDashPrepare(float prepareDuration)
+    {
+        if (config == null) return;
+        chargeVfx = VfxPlayer.Play(config.dashCharge, transform.position, follow: transform, duration: prepareDuration);
+    }
+
+    private void HandleDashStarted(Vector3 direction)
+    {
+        if (config != null) VfxPlayer.Play(config.dashStart, transform.position, direction);
+    }
+
+    private void HandleDashCancelled() => chargeVfx.Stop();
+
+    private void HandleFired(Vector3 position, Vector3 direction)
+    {
+        if (config != null) VfxPlayer.Play(config.muzzle, position, direction);
     }
 
     // ─── KNOCKBACK TRAIL ───
     private void HandleKnockbackStart(Vector3 force)
     {
+        lastPuffPosition = transform.position;
         if (config == null || config.knockbackTrailPrefab == null) return;
 
         HandleKnockbackEnd(); // önceki savrulma bitmeden yeni vuruş geldiyse eski trail'i bırak
@@ -129,19 +217,5 @@ public class EnemyVFXHandler : MonoBehaviour
             idleVFXInstance = null;
         }
     }
-
-    // ─── VFX SPAWN HELPER ───
-    /// <summary>
-    /// VFX prefab spawn eder ve süre sonra destroy eder.
-    /// İleride pool'a geçmek istersen bu tek method'u güncellemen yeter.
-    /// </summary>
-    private void SpawnVFX(GameObject prefab, Vector3 position, Quaternion rotation, float lifetime)
-    {
-        GameObject instance = Instantiate(prefab, position, rotation);
-        Destroy(instance, lifetime);
-
-        // İleride:
-        // GameObject instance = VFXPool.Instance.Spawn(prefab, position, rotation);
-        // VFXPool.Instance.Return(instance, lifetime);
-    }
-}
+}
+

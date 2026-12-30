@@ -25,6 +25,7 @@ MonoBehaviour:
   targetLayer:
     serializedVersion: 2
     m_Bits: 16384
+  vfx: {fileID: 11400000, guid: 1b6b51e639fb9e645aa0e34aff9878a0, type: 2}
   vfxPrefab: {fileID: 0}
   vfxLifetime: 1
   range: 1.6

@@ -60,7 +60,7 @@ public class EnemyCore : MonoBehaviour
         
         // 3. Global feel efektleri (timestop + shake)
         if (GameFeelController.Instance != null && defaultHitFeedback != null)
-            GameFeelController.Instance.TriggerHitFeedback(defaultHitFeedback);
+            GameFeelController.Instance.TriggerHitFeedback(defaultHitFeedback, info.hitStopMultiplier > 0f ? info.hitStopMultiplier : 1f);
     }
 
     private void HandleWallHit(WallHitContext context)

@@ -40,13 +40,13 @@ public class GameFeelController : MonoBehaviour
     /// Profile'a göre tüm feel efektlerini tetikler.
     /// Time stop, shake — ekleyeceğin ekstra global efektler buraya gelir.
     /// </summary>
-    public void TriggerHitFeedback(HitFeedbackProfileSO profile)
+    public void TriggerHitFeedback(HitFeedbackProfileSO profile, float durationMultiplier = 1f)
     {
         if (profile == null) return;
 
         // Time stop
         if (profile.timeStopDuration > 0f)
-            TriggerTimeStop(profile.timeStopScale, profile.timeStopDuration);
+            TriggerTimeStop(profile.timeStopScale, profile.timeStopDuration * durationMultiplier);
     }
 
     /// <summary>

@@ -6,6 +6,7 @@ public class EnemyProjectile : MonoBehaviour
     [SerializeField] private float damage = 10f;
     [SerializeField] private float lifetime = 5f;
     [SerializeField] private LayerMask playerLayer;
+    [SerializeField] private FlipbookVfxSO impactVfx;
 
     private Vector3 direction;
     private float finalDamage;
@@ -43,6 +44,7 @@ public class EnemyProjectile : MonoBehaviour
             damageable.TakeDamage(info);
         }
 
+        VfxPlayer.Play(impactVfx, transform.position, direction);
         Destroy(gameObject);
     }
 }

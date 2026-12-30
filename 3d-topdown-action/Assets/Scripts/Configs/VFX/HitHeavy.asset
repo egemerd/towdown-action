@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9aaee907ca1f8949a7585c0229e9d15, type: 3}
+  m_Name: HitHeavy
+  m_EditorClassIdentifier: Assembly-CSharp::FlipbookVfxSO
+  sheet: {fileID: 2800000, guid: 5b5a8d53d8fe4f8a8a90c990894332f3, type: 3}
+  material: {fileID: 2100000, guid: 458386848d0dd694e84f5b7585667c0c, type: 2}
+  columns: 3
+  rows: 3
+  duration: 0.36
+  ignoreTimeScale: 1
+  size: 4.4
+  sizeVariation: 0.1
+  orientation: 0
+  alignToDirection: 1
+  angleVariation: 10
+  randomMirror: 1
+  heightOffset: 0
+  depthBias: 3.5
+  color: {r: 1, g: 1, b: 1, a: 1}
+  outlineColor: {r: 0, g: 0, b: 0, a: 1}
+  outlineWidth: 0.1

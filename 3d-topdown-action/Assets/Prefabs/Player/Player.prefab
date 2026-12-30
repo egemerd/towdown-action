@@ -121,6 +121,7 @@ GameObject:
   - component: {fileID: 3263894596845804116}
   - component: {fileID: 4333993757858808967}
   - component: {fileID: 5414004306712909361}
+  - component: {fileID: 3480148548432981405}
   m_Layer: 11
   m_Name: Player
   m_TagString: Player
@@ -321,7 +322,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAttack
   attackData: {fileID: 11400000, guid: 54e6cf757649a754794cbd05b31e42c8, type: 2}
-  attackVisual: {fileID: 4955712101149458641}
+  attackVisual: {fileID: 0}
   attackBuffer:
     bufferDuration: 0.15
   playerFacing: {fileID: 0}
@@ -395,6 +396,9 @@ MonoBehaviour:
   chainTracker: {fileID: 0}
   cameraShaker: {fileID: 0}
   hitShakeProfile: {fileID: 11400000, guid: 272b7455eeab8734eb9a0f1648fdedff, type: 2}
+  hurtShakeProfile: {fileID: 11400000, guid: 637ea358d585d444c9af0e375a419c06, type: 2}
+  wallSlamShakeProfile: {fileID: 11400000, guid: 168667ba76aed8f43af073225c670042, type: 2}
+  wallSlamMinSpeed: 6
   alternateDirection: 1
 --- !u!114 &1090232713990727918
 MonoBehaviour:
@@ -517,6 +521,19 @@ MonoBehaviour:
     skill: {fileID: 0}
     buffer:
       bufferDuration: 0.15
+--- !u!114 &3480148548432981405
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5973569528590848891}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12eb102da7e630647a5f932e22cc19f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerVfx
+  config: {fileID: 11400000, guid: f28685dd6987ee449b43ecec4d8d6728, type: 2}
 --- !u!1 &5973918639509845809
 GameObject:
   m_ObjectHideFlags: 0
@@ -1039,16 +1056,15 @@ PrefabInstance:
       propertyPath: m_Name
       value: Slash1
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9b070b1b446bd0f45b356f1bf631f2fe, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9b070b1b446bd0f45b356f1bf631f2fe, type: 3}
---- !u!1 &4955712101149458641 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 9b070b1b446bd0f45b356f1bf631f2fe, type: 3}
-  m_PrefabInstance: {fileID: 5190205295440395648}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &5732494408451758699 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 9b070b1b446bd0f45b356f1bf631f2fe, type: 3}

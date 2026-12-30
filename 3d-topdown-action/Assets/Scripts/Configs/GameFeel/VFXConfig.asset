@@ -19,3 +19,15 @@ MonoBehaviour:
   deathVFXLifetime: 2
   knockbackTrailPrefab: {fileID: 0}
   idleVFXPrefab: {fileID: 0}
+  hit: {fileID: 0}
+  heavyHit: {fileID: 0}
+  heavyHitGround: {fileID: 0}
+  death: {fileID: 11400000, guid: e9520abea29a75f479ea6489a3a9550e, type: 2}
+  deathGround: {fileID: 11400000, guid: 65e320e5f0c3a134d96af88b8e90923e, type: 2}
+  wallSlam: {fileID: 11400000, guid: 9cd738f25700f89468c7937de98d4c38, type: 2}
+  wallSlamMinSpeed: 3
+  knockbackPuff: {fileID: 11400000, guid: 59d23f7661bda3046960f1c997c6ca1f, type: 2}
+  knockbackPuffSpacing: 0.9
+  dashCharge: {fileID: 11400000, guid: c22e3d00aad0ceb44a605986fa53f6fe, type: 2}
+  dashStart: {fileID: 11400000, guid: b40091ed045da544591787dac12afd3c, type: 2}
+  muzzle: {fileID: 11400000, guid: 7ecf3cf0243396a4f8df34e0ec6c1dcc, type: 2}

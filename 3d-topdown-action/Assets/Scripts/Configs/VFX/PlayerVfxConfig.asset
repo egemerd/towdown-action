@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54df3af53b9ceb14f88c7146ab4b7c61, type: 3}
+  m_Name: PlayerVfxConfig
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerVfxConfigSO
+  slash: {fileID: 11400000, guid: a24d9848dfbdf584698c6ee9eff92c92, type: 2}
+  finisherSlash: {fileID: 11400000, guid: d234ace8ab35319478849f29a4ecd7d7, type: 2}
+  dash: {fileID: 11400000, guid: 485dbbe263ca6c545b41b798884ed53c, type: 2}
+  dashEnd: {fileID: 11400000, guid: 50848b0263d54114ab24bd43389e3452, type: 2}
+  runPuff: {fileID: 11400000, guid: 62d8456727d7a7640b88c39831ec4ea1, type: 2}
+  runPuffSpacing: 1.6
+  hurt: {fileID: 11400000, guid: c2c99a6646d39764d8172f287e2d991a, type: 2}
+  death: {fileID: 11400000, guid: a303c6ea99d6e1341b0d37e979737256, type: 2}

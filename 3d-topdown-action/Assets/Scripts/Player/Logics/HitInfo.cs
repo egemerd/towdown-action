@@ -11,6 +11,9 @@ public struct HitInfo
     public bool isKnockedAttack;
     public bool isCritical;
 
+    /// <summary>Hitstop süresinin çarpanı. 0 (atanmamış) = 1.</summary>
+    public float hitStopMultiplier;
+
     /// <summary>Vuruşu yapanın event'leri. Enemy saldırılarında null.</summary>
     public CombatEvents instigator;
 

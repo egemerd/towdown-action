@@ -29,6 +29,8 @@ public abstract class SkillSO : ScriptableObject
     public LayerMask targetLayer;
 
     [Header("VFX (opsiyonel)")]
+    [Tooltip("Etki alanına göre ölçeklenir: asset'teki boyut, 1 unit yarıçap içindir.")]
+    public FlipbookVfxSO vfx;
     public GameObject vfxPrefab;
     [Min(0f)] public float vfxLifetime = 1f;
 
@@ -41,7 +43,7 @@ public abstract class SkillSO : ScriptableObject
     /// </summary>
     protected void HitSphere(PlayerCore player, Vector3 center, float radius)
     {
-        SpawnVfx(center, player.transform.rotation);
+        SpawnVfx(center, player.transform.rotation, radius);
 
         Vector3 origin = player.transform.position;
         foreach (Collider col in Physics.OverlapSphere(center, radius, targetLayer))
@@ -67,8 +69,9 @@ public abstract class SkillSO : ScriptableObject
         }
     }
 
-    private void SpawnVfx(Vector3 position, Quaternion rotation)
+    private void SpawnVfx(Vector3 position, Quaternion rotation, float radius)
     {
+        VfxPlayer.Play(vfx, position, rotation * Vector3.forward, scale: radius);
         if (vfxPrefab == null) return;
         Destroy(Instantiate(vfxPrefab, position, rotation), vfxLifetime);
     }

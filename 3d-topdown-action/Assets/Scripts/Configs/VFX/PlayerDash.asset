@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9aaee907ca1f8949a7585c0229e9d15, type: 3}
+  m_Name: PlayerDash
+  m_EditorClassIdentifier: Assembly-CSharp::FlipbookVfxSO
+  sheet: {fileID: 2800000, guid: bb3755dae2310f14d84bee919b079802, type: 3}
+  material: {fileID: 2100000, guid: 3d03a77d207e07d45bb6dc29abb7d7a4, type: 2}
+  columns: 6
+  rows: 6
+  duration: 0.32
+  ignoreTimeScale: 0
+  size: 3.8
+  sizeVariation: 0.1
+  orientation: 1
+  alignToDirection: 1
+  angleVariation: 0
+  randomMirror: 1
+  heightOffset: 0
+  depthBias: 0.3
+  color: {r: 1, g: 1, b: 1, a: 1}
+  outlineColor: {r: 0, g: 0, b: 0, a: 1}
+  outlineWidth: 0.1

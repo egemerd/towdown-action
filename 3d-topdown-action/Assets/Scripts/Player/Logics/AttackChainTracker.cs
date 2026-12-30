@@ -21,6 +21,9 @@ public class AttackChainTracker : MonoBehaviour
     public int CurrentChainIndex => currentChainIndex;
     public bool IsInChain => chainActive;
 
+    /// <summary>Sıradaki isabet chain'in son adımı mı? Savuruş efekti vuruştan önce seçildiği için gerekli.</summary>
+    public bool IsNextFinisher => currentChainIndex == maxChainIndex - 1;
+
     // Events
     public event Action<int> OnChainIndexChanged;
     public event Action OnChainReset;
@@ -55,6 +58,12 @@ public class AttackChainTracker : MonoBehaviour
 
         OnChainIndexChanged?.Invoke(currentChainIndex);
     }
+
+    public float GetCurrentHitStopMultiplier() =>
+        multiplierProfile != null ? multiplierProfile.GetHitStopMultiplier(currentChainIndex) : 1f;
+
+    public float GetCurrentShakeMultiplier() =>
+        multiplierProfile != null ? multiplierProfile.GetShakeMagnitudeMultiplier(currentChainIndex) : 1f;
 
     public float GetCurrentDamageMultiplier() =>
         multiplierProfile != null ? multiplierProfile.GetDamageMultiplier(currentChainIndex) : 1f;

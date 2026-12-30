@@ -261,6 +261,7 @@ public class PlayerAttack : MonoBehaviour
             isKnockedAttack: heavy
         );
         info.isCritical = critical;
+        if (chainTracker != null) info.hitStopMultiplier = chainTracker.GetCurrentHitStopMultiplier();
         info.instigator = combatEvents;
         return info;
     }

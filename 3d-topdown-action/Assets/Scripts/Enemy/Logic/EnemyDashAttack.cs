@@ -38,6 +38,10 @@ public class EnemyDashAttack : MonoBehaviour, ICounterable
     public bool IsCounterable => currentState == EnemyDashState.Dashing;
     public bool IsDashing => isDashing;
 
+    public event System.Action<float> OnPrepareStarted;   // parametre: hazırlık süresi
+    public event System.Action OnPrepareCancelled;
+    public event System.Action<Vector3> OnDashStarted;    // parametre: dash yönü
+
 
     private void Awake()
     {
@@ -99,6 +103,7 @@ public class EnemyDashAttack : MonoBehaviour, ICounterable
         isDashing = true;
         // === PREPARING: shake + scale down + grileş ===
         currentState = EnemyDashState.Preparing;
+        OnPrepareStarted?.Invoke(config.prepareDuration);
 
         // Shake ve scale down aynı anda başlasın
         
@@ -121,6 +126,7 @@ public class EnemyDashAttack : MonoBehaviour, ICounterable
         float targetDistance = toTarget.magnitude;
         Vector3 dashDirection = targetDistance > 0.001f ? toTarget / targetDistance : transform.forward;
         enemyDirection = dashDirection; // diğer sistemler için yönü sakla
+        OnDashStarted?.Invoke(dashDirection);
         float dashSlowSpeed = (targetDistance + config.dashSlowOffset) / config.dashDuration;
         float dashSpeed = targetDistance < config.dashDetectionRadius ? dashSlowSpeed : config.dashSpeed;
         float dashDistance = dashSpeed * config.dashDuration;
@@ -230,6 +236,7 @@ public class EnemyDashAttack : MonoBehaviour, ICounterable
         {
             
             StopCoroutine(dashCoroutine);
+            if (currentState == EnemyDashState.Preparing) OnPrepareCancelled?.Invoke();
             KillTweens();
 
             // State'leri temizle, görsel olarak normale döndür

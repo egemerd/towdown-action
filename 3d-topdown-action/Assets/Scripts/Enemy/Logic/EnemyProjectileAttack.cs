@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterStats), typeof(CharacterStateController))]
@@ -13,6 +14,8 @@ public class EnemyProjectileAttack : MonoBehaviour
     private CharacterStats stats;
     private CharacterStateController state;
     private Coroutine attackRoutine;
+
+    public event Action<Vector3, Vector3> OnFired; // (konum, yön)
 
     private void Awake()
     {
@@ -64,6 +67,7 @@ public class EnemyProjectileAttack : MonoBehaviour
         if (projectileObj.TryGetComponent<EnemyProjectile>(out var projectile))
         {
             projectile.Launch(target.position, stats);
+            OnFired?.Invoke(transform.position, target.position - transform.position);
         }
         else
         {

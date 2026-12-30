@@ -131,3 +131,4 @@ MonoBehaviour:
   playerLayer:
     serializedVersion: 2
     m_Bits: 2048
+  impactVfx: {fileID: 11400000, guid: 06bbd736c60de4b48b7e41aa75a5f0ad, type: 2}

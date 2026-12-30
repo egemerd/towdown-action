@@ -35,4 +35,26 @@ public class VFXConfigSO : ScriptableObject
     [Header("— Idle Effect (opsiyonel) —")]
     [Tooltip("Enemy sürekli aktifken görünen ambient particle (örn: ateş enemy'nin alevi).")]
     public GameObject idleVFXPrefab;
+
+    [Header("— Flipbook efektleri (boş bırakılan oynatılmaz) —")]
+    public FlipbookVfxSO hit;
+    [Tooltip("Ağır vuruş: finisher, counter veya crit.")]
+    public FlipbookVfxSO heavyHit;
+    [Tooltip("Ağır vuruşta zeminde açılan halka.")]
+    public FlipbookVfxSO heavyHitGround;
+    public FlipbookVfxSO death;
+    public FlipbookVfxSO deathGround;
+    public FlipbookVfxSO wallSlam;
+    [Tooltip("Bu hızın altındaki duvar çarpmalarında efekt çıkmaz.")]
+    [Min(0f)] public float wallSlamMinSpeed = 3f;
+
+    [Tooltip("Savrulurken arkada bırakılan toz.")]
+    public FlipbookVfxSO knockbackPuff;
+    [Min(0.1f)] public float knockbackPuffSpacing = 0.9f;
+
+    [Tooltip("Dash saldırısı hazırlığı. Süresi hazırlık süresine uyar.")]
+    public FlipbookVfxSO dashCharge;
+    public FlipbookVfxSO dashStart;
+    [Tooltip("Mermi atarken namlu parlaması.")]
+    public FlipbookVfxSO muzzle;
 }

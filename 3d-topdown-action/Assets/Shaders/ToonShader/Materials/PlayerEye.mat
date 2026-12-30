@@ -54,7 +54,7 @@ Material:
     - _WaveFrequency: -0.85
     - _WaveSpeed: 5.52
     m_Colors:
-    - _HealthColor: {r: 1, g: 1, b: 1, a: 1}
+    - _HealthColor: {r: 1, g: 0, b: 0, a: 1}
     - _MainColor: {r: 1, g: 0, b: 0, a: 1}
     - _ShadowColor: {r: 0, g: 0, b: 0, a: 1}
   m_BuildTextureStacks: []

@@ -63,13 +63,14 @@ public class CameraShaker : MonoBehaviour
             return;
         }
 
-        // Spring physics — her frame update
+        // Spring physics — her frame update. Unscaled: hitstop zamanı durdururken shake donmasın.
+        float dt = Mathf.Min(Time.unscaledDeltaTime, 1f / 30f);
         UpdateSpring(ref currentPositionOffset, ref positionVelocity, Vector3.zero,
-                     activeProfile.springStiffness, activeProfile.springDamping);
+                     activeProfile.springStiffness, activeProfile.springDamping, dt);
         UpdateSpring(ref currentTiltAngle, ref tiltVelocity, 0f,
-                     activeProfile.springStiffness, activeProfile.springDamping);
+                     activeProfile.springStiffness, activeProfile.springDamping, dt);
         UpdateSpring(ref currentZoomOffset, ref zoomVelocity, 0f,
-                     activeProfile.springStiffness, activeProfile.springDamping);
+                     activeProfile.springStiffness, activeProfile.springDamping, dt);
 
         // Apply to camera
         ApplyShake();
@@ -109,27 +110,27 @@ public class CameraShaker : MonoBehaviour
     /// Bu yöntem oscillation ve smooth settle sağlar.
     /// </summary>
     private void UpdateSpring(ref float current, ref float velocity, float target,
-                              float stiffness, float damping)
+                              float stiffness, float damping, float dt)
     {
         float displacement = current - target;
         float springForce = -stiffness * displacement;
         float dampingForce = -damping * velocity;
         float acceleration = springForce + dampingForce;
 
-        velocity += acceleration * Time.deltaTime;
-        current += velocity * Time.deltaTime;
+        velocity += acceleration * dt;
+        current += velocity * dt;
     }
 
     private void UpdateSpring(ref Vector3 current, ref Vector3 velocity, Vector3 target,
-                              float stiffness, float damping)
+                              float stiffness, float damping, float dt)
     {
         Vector3 displacement = current - target;
         Vector3 springForce = -stiffness * displacement;
         Vector3 dampingForce = -damping * velocity;
         Vector3 acceleration = springForce + dampingForce;
 
-        velocity += acceleration * Time.deltaTime;
-        current += velocity * Time.deltaTime;
+        velocity += acceleration * dt;
+        current += velocity * dt;
     }
 
     private void ApplyShake()
@@ -149,15 +150,20 @@ public class CameraShaker : MonoBehaviour
 
     private void ApplyRestState()
     {
+        // Biten shake'in artık hızı bir sonrakine eklenmesin
+        positionVelocity = Vector3.zero;
+        tiltVelocity = 0f;
+        zoomVelocity = 0f;
+
         // Rest state'e smoothly dön — spring hala kalanı absorb ediyorsa devam et
         if (currentPositionOffset.sqrMagnitude > 0.0001f ||
             Mathf.Abs(currentTiltAngle) > 0.01f ||
             Mathf.Abs(currentZoomOffset) > 0.01f)
         {
             // Küçük değerlerde bile spring'i decay ettir
-            currentPositionOffset = Vector3.Lerp(currentPositionOffset, Vector3.zero, 10f * Time.deltaTime);
-            currentTiltAngle = Mathf.Lerp(currentTiltAngle, 0f, 10f * Time.deltaTime);
-            currentZoomOffset = Mathf.Lerp(currentZoomOffset, 0f, 10f * Time.deltaTime);
+            currentPositionOffset = Vector3.Lerp(currentPositionOffset, Vector3.zero, 10f * Time.unscaledDeltaTime);
+            currentTiltAngle = Mathf.Lerp(currentTiltAngle, 0f, 10f * Time.unscaledDeltaTime);
+            currentZoomOffset = Mathf.Lerp(currentZoomOffset, 0f, 10f * Time.unscaledDeltaTime);
             ApplyShake();
         }
     }

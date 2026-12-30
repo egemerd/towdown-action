@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f3bd2ae57f487974fb581237e0556c91, type: 3}
   m_Name: CameraShakeProfile
   m_EditorClassIdentifier: Assembly-CSharp::CameraShakeProfileSO
-  positionMagnitude: 0.08
-  duration: 0.095
-  tiltAngle: 4
-  zoomAmount: 1.01
-  springStiffness: 80
-  springDamping: 8
+  positionMagnitude: 0.1
+  duration: 0.2
+  tiltAngle: 1.9
+  zoomAmount: 0.9
+  springStiffness: 180
+  springDamping: 14
   intensityFalloff:
     serializedVersion: 2
     m_Curve:
