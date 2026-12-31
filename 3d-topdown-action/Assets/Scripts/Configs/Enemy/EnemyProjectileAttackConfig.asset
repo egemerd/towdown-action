@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a9827f0a283bc84b842fb906131b388, type: 3}
+  m_Name: EnemyProjectileAttackConfig
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyProjectileAttackConfigSO
+  projectile: {fileID: -1944354540994913164, guid: 45693eb11a622384dae2dc0e3e6edafe, type: 3}
+  range: 20
+  timing:
+    aimDuration: 0.75
+    lockDuration: 0.3
+    turnSpeed: 360
+    recovery: 0.3
+    cooldown: 1.4
+    telegraph: {fileID: 11400000, guid: adcf55ba2f46c334e8eed0fa8cddb417, type: 2}
+  leadRange: {x: 0.5, y: 1.1}
+  lineWidth: 0.6
+  windupSquash: {fileID: 11400000, guid: 5c56980812a663c4daa96370c45729ec, type: 2}

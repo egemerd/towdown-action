@@ -2,80 +2,53 @@
 using System.Collections;
 using UnityEngine;
 
-[RequireComponent(typeof(CharacterStats), typeof(CharacterStateController))]
-public class EnemyProjectileAttack : MonoBehaviour
+/// <summary>Uzaktan atış. Nişan çizgisi merminin gideceği yolu gösterir, mermi kilitlenen çizgiden sapmaz.</summary>
+public class EnemyProjectileAttack : EnemyAttack
 {
-    [SerializeField] private GameObject projectilePrefab;
-    [SerializeField] private float attackInterval = 2f;
-    [Tooltip("Boş bırakılırsa sahnedeki player hedef alınır.")]
-    [SerializeField] private Transform playerTransform;
+    [SerializeField] private EnemyProjectileAttackConfigSO config;
 
-    private IDamageable damageable;
-    private CharacterStats stats;
-    private CharacterStateController state;
-    private Coroutine attackRoutine;
+    private EnemySquash squash; // opsiyonel
+    private float lead;
 
     public event Action<Vector3, Vector3> OnFired; // (konum, yön)
 
-    private void Awake()
-    {
-        damageable = GetComponent<IDamageable>();
-        stats = GetComponent<CharacterStats>();
-        state = GetComponent<CharacterStateController>();
-    }
+    protected override AttackTiming Timing => config.timing;
 
-    private void OnEnable()
+    protected override void Awake()
     {
-        attackRoutine = StartCoroutine(ProjectileAttackLoop());
-        damageable.OnDamageTaken += OnDamageTaken;
-    }
+        base.Awake();
+        squash = GetComponent<EnemySquash>();
 
-    private void OnDisable()
-    {
-        if (attackRoutine != null) StopCoroutine(attackRoutine);
-        damageable.OnDamageTaken -= OnDamageTaken;
-    }
-
-    private void OnDamageTaken(HitInfo info)
-    {
-        // Hasar alındığında saldırı döngüsünü sıfırla
-        if (attackRoutine != null)
+        if (config == null || config.projectile == null)
         {
-            StopCoroutine(attackRoutine);
-            attackRoutine = StartCoroutine(ProjectileAttackLoop());
+            Debug.LogError("[EnemyProjectileAttack] Config veya mermi prefab'ı atanmamış!", this);
+            enabled = false;
         }
     }
 
-    private IEnumerator ProjectileAttackLoop()
+    protected override bool InRange(float distanceToPlayer) => distanceToPlayer <= config.range;
+
+    protected override Vector3 GetAimPoint(PlayerCore player) => Predict(player, config.projectile.Speed, lead);
+
+    protected override AttackArea GetArea(Vector3 direction, float distanceToAim) =>
+        AttackArea.Strip(config.projectile.ClearDistance(transform.position, direction, config.range), config.lineWidth);
+
+    protected override void HandlePrepareStarted(Vector3 direction, float duration)
     {
-        // Ateş süresi, düşman sahneye çıktıktan sonra saymaya başlar
-        yield return null;
-        while (state.Current == CharacterState.Spawning) yield return null;
+        lead = UnityEngine.Random.Range(config.leadRange.x, config.leadRange.y);
 
-        while (true)
-        {
-            float attackSpeed = Mathf.Max(0.1f, stats.Evaluate(StatType.AttackSpeed, 1f));
-            yield return new WaitForSeconds(attackInterval / attackSpeed);
-
-            Transform target = EnemyTarget.Resolve(playerTransform);
-            if (projectilePrefab == null || target == null || !state.CanAct) continue;
-
-            FireProjectile(target);
-        }
+        if (squash != null && config.windupSquash != null)
+            squash.TriggerSquash(direction, config.windupSquash, duration);
     }
 
-    private void FireProjectile(Transform target)
+    protected override IEnumerator Strike(AttackArea area, Vector3 direction)
     {
-        GameObject projectileObj = Instantiate(projectilePrefab, transform.position, Quaternion.identity);
+        Telegraph.Strike();
+        if (squash != null) squash.TriggerSquash(-direction); // geri tepme
 
-        if (projectileObj.TryGetComponent<EnemyProjectile>(out var projectile))
-        {
-            projectile.Launch(target.position, stats);
-            OnFired?.Invoke(transform.position, target.position - transform.position);
-        }
-        else
-        {
-            Debug.LogError("Projectile prefab'ında EnemyProjectile component'i yok!", projectileObj);
-        }
+        EnemyProjectile projectile = Instantiate(config.projectile, transform.position, Quaternion.identity);
+        projectile.Launch(direction, Stats);
+        OnFired?.Invoke(transform.position, direction);
+        yield break;
     }
 }

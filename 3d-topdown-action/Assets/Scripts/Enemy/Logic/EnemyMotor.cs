@@ -66,6 +66,24 @@ public class EnemyMotor : MonoBehaviour
         return false;
     }
 
+    /// <summary>
+    /// Bu yönde duvara çarpmadan ne kadar gidebileceği, en fazla maxDistance. Yolda duvar varsa contact dolu gelir.
+    /// Move ile aynı ölçüyü kullanır, bu yüzden önceden çizilen yol gerçekten gidilen yoldur.
+    /// </summary>
+    public float ClearDistance(Vector3 direction, float maxDistance, out WallContact contact)
+    {
+        contact = default;
+        direction.y = 0f;
+        direction.Normalize();
+
+        if (!Physics.SphereCast(transform.position, radius, direction, out RaycastHit hit,
+                maxDistance + Skin, wallLayer, QueryTriggerInteraction.Ignore))
+            return maxDistance;
+
+        contact = new WallContact(hit.point, Flatten(hit.normal, -direction), hit.collider);
+        return Mathf.Clamp(hit.distance - Skin, 0f, maxDistance);
+    }
+
     /// <summary>Spawn, duvar animasyonu vb. yüzünden duvarla iç içe kaldıysa dışarı iter.</summary>
     private Vector3 PushOutOfWalls(Vector3 position)
     {

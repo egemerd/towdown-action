@@ -14,7 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyContactAttackConfigSO
   damage: 10
   range: 1.5
-  hitRange: 1.8
-  windupDuration: 0.4
-  cooldown: 1
+  hitRange: 2
+  hitAngle: 110
+  timing:
+    aimDuration: 0.4
+    lockDuration: 0.25
+    turnSpeed: 540
+    recovery: 0.25
+    cooldown: 1
+    telegraph: {fileID: 11400000, guid: adcf55ba2f46c334e8eed0fa8cddb417, type: 2}
   windupSquash: {fileID: 11400000, guid: 850cfe1cfeedeab44b4aa0421d2570bb, type: 2}

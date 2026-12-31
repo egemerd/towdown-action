@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1034936693b2d144b94d684bcecf1e8, type: 3}
+  m_Name: SlamThenRing
+  m_EditorClassIdentifier: Assembly-CSharp::BossStrikeAttackSO
+  recovery: 1
+  windup: 0
+  strikes:
+  - name: "\xC7ak\u0131lma: d\u0131\u015Far\u0131 ka\xE7"
+    startTime: 0
+    area:
+      shape: 0
+      size: 3.4
+      innerSize: 0
+      angle: 0
+      width: 0
+    anchor: 0
+    scatter: 0
+    count: 1
+    interval: 0
+    spread: 360
+    angle: 0
+    keepAim: 0
+    aimDuration: 0.7
+    lockDuration: 0.4
+    damage: 15
+    projectile: {fileID: 0}
+  - name: "Halka: i\xE7eri gir"
+    startTime: 1
+    area:
+      shape: 1
+      size: 7.2
+      innerSize: 3.4
+      angle: 0
+      width: 0
+    anchor: 0
+    scatter: 0
+    count: 1
+    interval: 0
+    spread: 360
+    angle: 0
+    keepAim: 0
+    aimDuration: 0.4
+    lockDuration: 0.5
+    damage: 15
+    projectile: {fileID: 0}
+  landVfx: {fileID: 11400000, guid: 4f200a2c17748784984030b70267b66f, type: 2}
+  landShake: {fileID: 11400000, guid: 63d69fa8c29acc84a8fdf885e2f9221a, type: 2}

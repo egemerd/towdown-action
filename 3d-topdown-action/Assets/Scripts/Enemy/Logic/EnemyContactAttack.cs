@@ -1,25 +1,18 @@
 ﻿using System.Collections;
 using UnityEngine;
 
-/// <summary>
-/// Yakın dövüş saldırısı: player'ın dibine gelince kısa bir uyarı verir, sonra vurur.
-/// Uyarı sırasında vurulursa saldırı iptal olur.
-/// </summary>
-[RequireComponent(typeof(CharacterStats), typeof(CharacterStateController))]
-public class EnemyContactAttack : MonoBehaviour
+/// <summary>Yakın dövüş: player'ın dibine gelince önündeki koniye vurur. Yandan veya geriye çekilen kurtulur.</summary>
+public class EnemyContactAttack : EnemyAttack
 {
     [SerializeField] private EnemyContactAttackConfigSO config;
 
-    private CharacterStats stats;
-    private CharacterStateController state;
     private EnemySquash squash; // opsiyonel
-    private Coroutine attackRoutine;
-    private float readyTime;
 
-    private void Awake()
+    protected override AttackTiming Timing => config.timing;
+
+    protected override void Awake()
     {
-        stats = GetComponent<CharacterStats>();
-        state = GetComponent<CharacterStateController>();
+        base.Awake();
         squash = GetComponent<EnemySquash>();
 
         if (config == null)
@@ -29,77 +22,22 @@ public class EnemyContactAttack : MonoBehaviour
         }
     }
 
-    private void OnEnable() => state.OnStateChanged += HandleStateChanged;
+    protected override bool InRange(float distanceToPlayer) => distanceToPlayer <= config.range;
 
-    private void OnDisable()
+    protected override AttackArea GetArea(Vector3 direction, float distanceToAim) =>
+        AttackArea.Cone(config.hitRange, config.hitAngle);
+
+    protected override void HandlePrepareStarted(Vector3 direction, float duration)
     {
-        state.OnStateChanged -= HandleStateChanged;
-        if (attackRoutine == null) return;
-
-        Abort();
-        state.Exit(CharacterState.Attacking);
-    }
-
-    private void Update()
-    {
-        if (attackRoutine != null || Time.time < readyTime || !PlayerWithin(config.range)) return;
-        if (!state.TryEnter(CharacterState.Attacking)) return;
-
-        attackRoutine = StartCoroutine(AttackRoutine());
-    }
-
-    private IEnumerator AttackRoutine()
-    {
-        float speed = Mathf.Max(0.1f, stats.Evaluate(StatType.AttackSpeed, 1f));
-
         if (squash != null && config.windupSquash != null)
-            squash.TriggerSquash(PlayerCore.Current.transform.position - transform.position, config.windupSquash);
-
-        yield return new WaitForSeconds(config.windupDuration / speed);
-
-        if (PlayerWithin(config.hitRange)) Hit();
-
-        readyTime = Time.time + config.cooldown / speed;
-        attackRoutine = null;
-        state.Exit(CharacterState.Attacking);
+            squash.TriggerSquash(direction, config.windupSquash, duration);
     }
 
-    private void Hit()
+    protected override IEnumerator Strike(AttackArea area, Vector3 direction)
     {
-        PlayerCore player = PlayerCore.Current;
-
-        player.Health.TakeDamage(HitInfo.FromAttack(
-            source: transform.position,
-            target: player.GetComponent<Collider>().ClosestPoint(transform.position),
-            damage: stats.Evaluate(StatType.AttackDamage, config.damage),
-            knockback: 0f,
-            knockbackConfig: null,
-            chainIndex: 0,
-            isKnockedAttack: false));
-    }
-
-    private static bool Alive => PlayerCore.Current != null && PlayerCore.Current.Health.IsAlive;
-
-    private bool PlayerWithin(float distance)
-    {
-        if (!Alive) return false;
-
-        Vector3 offset = PlayerCore.Current.transform.position - transform.position;
-        offset.y = 0f;
-        return offset.sqrMagnitude <= distance * distance;
-    }
-
-    // Vuruş, stun veya ölüm eylemi elinden aldı
-    private void HandleStateChanged(CharacterState previous, CharacterState next)
-    {
-        if (previous == CharacterState.Attacking && attackRoutine != null && next != CharacterState.Free) Abort();
-    }
-
-    private void Abort()
-    {
-        StopCoroutine(attackRoutine);
-        attackRoutine = null;
-        readyTime = Time.time + config.cooldown;
+        Telegraph.Strike();
+        TryHit(area, direction, config.damage);
+        yield break;
     }
 
     private void OnDrawGizmosSelected()

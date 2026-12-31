@@ -13,7 +13,7 @@ public class EnemyVFXHandler : MonoBehaviour
     [Tooltip("Bu enemy'nin VFX preset'i. Boşsa VFX spawn edilmez.")]
     [SerializeField] private VFXConfigSO config;
 
-    private EnemyHealth health;
+    private IDamageable health;
     private EnemyKnockback knockback;
     private EnemyDashAttack dashAttack;             // opsiyonel
     private EnemyProjectileAttack projectileAttack; // opsiyonel
@@ -30,7 +30,7 @@ public class EnemyVFXHandler : MonoBehaviour
 
     private void Awake()
     {
-        health = GetComponent<EnemyHealth>();
+        health = GetComponent<IDamageable>();
         knockback = GetComponent<EnemyKnockback>();
         dashAttack = GetComponent<EnemyDashAttack>();
         projectileAttack = GetComponent<EnemyProjectileAttack>();
@@ -107,9 +107,9 @@ public class EnemyVFXHandler : MonoBehaviour
     // ─── HIT VFX ───
     private void HandleDamageTaken(HitInfo info)
     {
-        if (config == null) return;
+        if (config == null || info.isTick) return;
 
-        // Zehir gibi yönsüz hasarlarda da çalışsın
+        // Yönsüz hasarlarda da çalışsın
         Vector3 direction = info.hitDirection.sqrMagnitude > 0.001f ? info.hitDirection : transform.forward;
 
         if (config.hitVFXPrefab != null)

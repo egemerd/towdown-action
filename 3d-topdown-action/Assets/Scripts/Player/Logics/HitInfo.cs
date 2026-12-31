@@ -20,6 +20,11 @@ public struct HitInfo
     /// <summary>Hasarı bir upgrade efekti mi verdi? True ise OnHit tekrar tetiklenmez.</summary>
     public bool isProc;
 
+    /// <summary>
+    /// Kanama gibi zamana yayılan hasar mı? True ise hitstop, squash ve vuruş efekti oynamaz.
+    /// </summary>
+    public bool isTick;
+
     public static HitInfo FromAttack(Vector3 source, Vector3 target, float damage, float knockback, EnemyKnockbackConfigSO knockbackConfig, int chainIndex ,bool isKnockedAttack)
     {
         Vector3 dir = target - source;

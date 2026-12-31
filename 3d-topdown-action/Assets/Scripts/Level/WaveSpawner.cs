@@ -15,6 +15,9 @@ public class WaveSpawner : MonoBehaviour
     private readonly List<EnemyHealth> alive = new List<EnemyHealth>();
     private int pending; // sırada, henüz doğmamış
 
+    /// <summary>Doğurduğu düşmanlar. Aralarında ölmüş olanlar bulunabilir.</summary>
+    public IReadOnlyList<EnemyHealth> Enemies => alive;
+
     /// <summary>Yaşayan ve sırada bekleyen düşmanlar.</summary>
     public int Remaining
     {
@@ -26,7 +29,8 @@ public class WaveSpawner : MonoBehaviour
     }
 
     /// <summary>Dalga bitene kadar sürer. Bitiş kuralı WaveSO'dadır.</summary>
-    public IEnumerator Run(WaveSO wave, EnemyEmergenceSO emergence)
+    /// <param name="modifiers">Dalganın kendi ayarlarına eklenen stat değişiklikleri (fazın zorluğu).</param>
+    public IEnumerator Run(WaveSO wave, IReadOnlyList<StatModifier> modifiers, EnemyEmergenceSO emergence)
     {
         foreach (SpawnGroup group in wave.groups)
         {
@@ -37,7 +41,7 @@ public class WaveSpawner : MonoBehaviour
             }
 
             pending += group.count;
-            StartCoroutine(SpawnGroupRoutine(wave, group, emergence));
+            StartCoroutine(SpawnGroupRoutine(wave, group, modifiers, emergence));
         }
 
         float elapsed = 0f;
@@ -48,7 +52,7 @@ public class WaveSpawner : MonoBehaviour
         }
     }
 
-    private IEnumerator SpawnGroupRoutine(WaveSO wave, SpawnGroup group, EnemyEmergenceSO emergence)
+    private IEnumerator SpawnGroupRoutine(WaveSO wave, SpawnGroup group, IReadOnlyList<StatModifier> modifiers, EnemyEmergenceSO emergence)
     {
         if (group.startDelay > 0f) yield return new WaitForSeconds(group.startDelay);
 
@@ -56,16 +60,19 @@ public class WaveSpawner : MonoBehaviour
 
         for (int i = 0; i < group.count; i++)
         {
-            Spawn(wave, group, PickPoint(group, i, groupAngle), emergence);
+            Spawn(wave, group, modifiers, PickPoint(group, i, groupAngle), emergence);
             if (group.interval > 0f && i < group.count - 1) yield return new WaitForSeconds(group.interval);
         }
     }
 
-    private void Spawn(WaveSO wave, SpawnGroup group, Vector3 point, EnemyEmergenceSO emergence)
+    private void Spawn(WaveSO wave, SpawnGroup group, IReadOnlyList<StatModifier> modifiers, Vector3 point, EnemyEmergenceSO emergence)
     {
         EnemyCore enemy = Instantiate(group.prefab, point, Quaternion.identity);
         if (enemy.TryGetComponent<CharacterStats>(out var stats))
+        {
             stats.AddModifiers(wave, wave.enemyModifiers);
+            stats.AddModifiers(wave, modifiers);
+        }
 
         pending--;
         if (enemy.TryGetComponent<EnemyHealth>(out var health)) alive.Add(health);

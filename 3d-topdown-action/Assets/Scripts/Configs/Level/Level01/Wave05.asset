@@ -13,23 +13,22 @@ MonoBehaviour:
   m_Name: Wave05
   m_EditorClassIdentifier: Assembly-CSharp::WaveSO
   groups:
-  - prefab: {fileID: 4436744294264092324, guid: ab184d4995bf1454a8ef8912fbe79b50, type: 3}
-    count: 6
-    pattern: {fileID: 11400000, guid: 42ce926f1127ead4b97fa8b9e7537bf3, type: 2}
-    startDelay: 0
-    interval: 0.15
-  - prefab: {fileID: 903526834559973989, guid: 441d873549261734192061223b7b2ba0, type: 3}
+  - prefab: {fileID: 4657268873758053898, guid: e721390dcf94a8a4398955a4af6b51fb, type: 3}
     count: 2
+    pattern: {fileID: 11400000, guid: 99af54fe637de4e42a469ef973127e33, type: 2}
+    startDelay: 0
+    interval: 0.8
+  - prefab: {fileID: 4436744294264092324, guid: ab184d4995bf1454a8ef8912fbe79b50, type: 3}
+    count: 3
     pattern: {fileID: 11400000, guid: 80fc562711b4d524eabf00796350b301, type: 2}
     startDelay: 2
-    interval: 0.5
-  enemyModifiers:
-  - stat: 0
-    op: 2
-    value: 0.4
-  - stat: 1
-    op: 2
-    value: 1.5
+    interval: 0.4
+  - prefab: {fileID: 903526834559973989, guid: 441d873549261734192061223b7b2ba0, type: 3}
+    count: 1
+    pattern: {fileID: 11400000, guid: 80fc562711b4d524eabf00796350b301, type: 2}
+    startDelay: 4
+    interval: 0
+  enemyModifiers: []
   endWhenRemaining: 1
   maxDuration: 0
   restAfter: 1.5

@@ -105,9 +105,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 20383b8f94619d04a9233fe5c4ce4c25, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyProjectileAttack
-  projectilePrefab: {fileID: 38859701489191165, guid: 45693eb11a622384dae2dc0e3e6edafe, type: 3}
-  attackInterval: 2
-  playerTransform: {fileID: 0}
+  config: {fileID: 11400000, guid: 9f8103879a3fbab4aa0d6b2e3a99a3d6, type: 2}
 --- !u!114 &8645077049521696087
 MonoBehaviour:
   m_ObjectHideFlags: 0

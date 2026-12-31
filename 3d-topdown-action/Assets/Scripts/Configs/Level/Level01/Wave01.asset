@@ -17,14 +17,8 @@ MonoBehaviour:
     count: 3
     pattern: {fileID: 11400000, guid: 80fc562711b4d524eabf00796350b301, type: 2}
     startDelay: 0
-    interval: 0.5
-  enemyModifiers:
-  - stat: 0
-    op: 2
-    value: 0.3
-  - stat: 1
-    op: 2
-    value: 1.2
+    interval: 0.6
+  enemyModifiers: []
   endWhenRemaining: 0
   maxDuration: 0
-  restAfter: 1.5
+  restAfter: 2

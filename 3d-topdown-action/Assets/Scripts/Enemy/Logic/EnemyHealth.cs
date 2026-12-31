@@ -16,6 +16,12 @@ public class EnemyHealth : MonoBehaviour, IDamageable, IHealthSource
     public float MaxHealth => pool != null ? pool.Max : 0f;
     public bool IsAlive => pool != null && pool.IsAlive;
 
+    /// <summary>Hasar bu sınırın altına indiremez. Boss'un fazları tek vuruşla atlanmasın diye. 0 = sınır yok.</summary>
+    public float HealthFloor { get; set; }
+
+    /// <summary>True iken hasar almaz.</summary>
+    public bool IsInvulnerable { get; set; }
+
     public event Action<HitInfo> OnDamageTaken;
     public event Action OnDied;
 
@@ -41,6 +47,13 @@ public class EnemyHealth : MonoBehaviour, IDamageable, IHealthSource
         if (pool != null) pool = new HealthPool(stats.Evaluate(StatType.MaxHealth, maxHealth)); // null ise Awake kuracak
     }
 
+    /// <summary>Canı hasar veya iyileşme sayılmadan ayarlar. Boss'u istenen fazdan başlatmak için.</summary>
+    public void SetCurrentHealth(float value)
+    {
+        pool.Damage(pool.Current - value);
+        pool.Heal(value - pool.Current);
+    }
+
     /// <summary>Statlara bakmadan öldürür. Level bittiğinde kalan düşmanlar için.</summary>
     public void Kill()
     {
@@ -52,10 +65,10 @@ public class EnemyHealth : MonoBehaviour, IDamageable, IHealthSource
 
     public void TakeDamage(HitInfo info)
     {
-        if (!IsAlive) return;
+        if (!IsAlive || IsInvulnerable) return;
 
         info.damage *= stats.Evaluate(StatType.DamageTaken, 1f);
-        pool.Damage(info.damage);
+        pool.Damage(Mathf.Min(info.damage, pool.Current - HealthFloor));
 
         OnDamageTaken?.Invoke(info);  // HitInfo'yu event ile forward et
         if (info.instigator != null) info.instigator.RaiseHit(this, info);

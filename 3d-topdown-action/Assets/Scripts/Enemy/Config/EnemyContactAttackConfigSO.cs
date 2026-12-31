@@ -7,14 +7,13 @@ public class EnemyContactAttackConfigSO : ScriptableObject
 
     [Tooltip("Player bu mesafeye girince saldırı başlar.")]
     [Min(0.1f)] public float range = 1.5f;
-    [Tooltip("Saldırı anında player bu mesafedeyse hasar alır. range'den biraz büyük olmalı.")]
-    [Min(0.1f)] public float hitRange = 1.8f;
+    [Tooltip("Vurduğu koninin uzunluğu. range'den biraz büyük olmalı.")]
+    [Min(0.1f)] public float hitRange = 2f;
+    [Tooltip("Vurduğu koninin açıklığı (derece).")]
+    [Range(10f, 360f)] public float hitAngle = 110f;
 
-    [Tooltip("Vurmadan önceki uyarı süresi (saniye). Bu sırada düşmana vurursan saldırı iptal olur.")]
-    [Min(0f)] public float windupDuration = 0.4f;
-    [Tooltip("İki saldırı arası süre (saniye).")]
-    [Min(0f)] public float cooldown = 1f;
-
-    [Tooltip("Uyarı sırasında oynayan deformasyon. Süresi windupDuration ile aynı olmalı.")]
+    [Header("Nişan ve kilit")]
+    public AttackTiming timing = new AttackTiming();
+    [Tooltip("Hazırlık boyunca oynayan deformasyon. Süresi hazırlığa göre uzar veya kısalır.")]
     public EnemySquashConfigSO windupSquash;
 }

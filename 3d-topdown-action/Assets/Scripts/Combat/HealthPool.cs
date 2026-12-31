@@ -3,6 +3,9 @@
 /// <summary>Player ve enemy'nin ortak can hesabı.</summary>
 public class HealthPool
 {
+    // Çarpanlar canı 60,000002 gibi küsuratlı yapabilir. Kalan kırıntı karakteri hayatta tutmasın.
+    private const float Crumb = 0.01f;
+
     public float Current { get; private set; }
     public float Max { get; private set; }
     public bool IsAlive => Current > 0f;
@@ -13,7 +16,11 @@ public class HealthPool
         Current = Max;
     }
 
-    public void Damage(float amount) => Current = Mathf.Max(0f, Current - Mathf.Max(0f, amount));
+    public void Damage(float amount)
+    {
+        float left = Current - Mathf.Max(0f, amount);
+        Current = left > Crumb ? left : 0f;
+    }
 
     public void Heal(float amount)
     {

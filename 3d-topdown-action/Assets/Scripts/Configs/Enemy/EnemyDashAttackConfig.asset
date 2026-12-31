@@ -12,13 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 180e4e28a264ce04e8ae5118dd360709, type: 3}
   m_Name: EnemyDashAttackConfig
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDashAttackConfigSO
-  dashDetectionRadius: 6
-  playerLayerMask:
-    serializedVersion: 2
-    m_Bits: 2048
-  dashSpeed: 15
-  dashDuration: 0.5
-  dashSlowOffset: 1
+  detectionRadius: 9
+  timing:
+    aimDuration: 0.7
+    lockDuration: 0.38
+    turnSpeed: 540
+    recovery: 0.5
+    cooldown: 1
+    telegraph: {fileID: 11400000, guid: adcf55ba2f46c334e8eed0fa8cddb417, type: 2}
+  leadRange: {x: 0.75, y: 1.1}
+  dashSpeed: 22
+  overshoot: 2.5
+  minDistance: 5
+  maxDistance: 12
   dashCurve:
     serializedVersion: 2
     m_Curve:
@@ -26,7 +32,7 @@ MonoBehaviour:
       time: 0
       value: 0
       inSlope: 0
-      outSlope: 0
+      outSlope: 1.7
       tangentMode: 0
       weightedMode: 0
       inWeight: 0
@@ -34,7 +40,7 @@ MonoBehaviour:
     - serializedVersion: 3
       time: 1
       value: 1
-      inSlope: 0
+      inSlope: 0.3
       outSlope: 0
       tangentMode: 0
       weightedMode: 0
@@ -44,13 +50,13 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   dashDamage: 20
-  dashRange: 0.55
-  dashRangeOffset: 1.01
-  prepareDuration: 1
-  prepareScale: {x: 0.4, y: 0.4, z: 0.4}
-  shakeStrength: {x: 0.4, y: 0.4, z: 0.4}
-  shakeVibrato: 89
+  hitWidth: 1.3
+  frontReach: 0.8
+  wallsHurt: 1
+  prepareScale: {x: 0.7, y: 0.7, z: 0.7}
+  shakeStrength: {x: 0.15, y: 0.15, z: 0}
+  shakeVibrato: 20
   shakeRandomness: 90
-  prepareColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
-  dashCooldown: 1
+  pullBack: 0.8
+  dashStretch: {x: 0.8, y: 0.9, z: 1.4}
   resetDuration: 0.2

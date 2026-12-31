@@ -6770,6 +6770,7 @@ GameObject:
   - component: {fileID: 1090362237}
   - component: {fileID: 1090362236}
   - component: {fileID: 1090362235}
+  - component: {fileID: 1090362239}
   m_Layer: 0
   m_Name: Level
   m_TagString: Untagged
@@ -6791,6 +6792,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossLevelDirector
   level: {fileID: 11400000, guid: a8630bf37d9863b41b336f539d0f9390, type: 2}
   boss: {fileID: 6238763154413174541}
+  drops: {fileID: 1090362239}
+  startPhase: 1
+  currentPhase: 0
   currentWave: 0
 --- !u!114 &1090362236
 MonoBehaviour:
@@ -6805,6 +6809,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaveSpawner
   arena: {fileID: 1090362237}
+  enemySpacing: 2.5
 --- !u!114 &1090362237
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6823,6 +6828,9 @@ MonoBehaviour:
   blockedLayers:
     serializedVersion: 2
     m_Bits: 18944
+  groundLayers:
+    serializedVersion: 2
+    m_Bits: 1
 --- !u!4 &1090362238
 Transform:
   m_ObjectHideFlags: 0
@@ -6838,6 +6846,28 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1090362239
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1090362234}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3868853e30ee71a44b55e86cb5aada46, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WallUpgradeDrops
+  pickupPrefab: {fileID: 7156207912190913754, guid: 9c03b4f70a9706d4d84ba8c0d8be9bba, type: 3}
+  arena: {fileID: 1090362237}
+  startingUpgrades:
+  - {fileID: 11400000, guid: 5adf234355e69ec459c5db2aba164f06, type: 2}
+  - {fileID: 11400000, guid: 39f1012bc0183624883f05147066f3d1, type: 2}
+  - {fileID: 11400000, guid: 6f01a2f36bb9bc74f8d6cc879fd0c8e9, type: 2}
+  - {fileID: 11400000, guid: 4161760e041b1a34fa3a980093a44726, type: 2}
+  - {fileID: 11400000, guid: 5ce1102760ee38741848a14a4bcdc4af, type: 2}
+  ringRadius: 5
+  maxWait: 40
 --- !u!1 &1337512180
 GameObject:
   m_ObjectHideFlags: 0

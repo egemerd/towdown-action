@@ -120,6 +120,7 @@ GameObject:
   - component: {fileID: 620189110723783870}
   - component: {fileID: 790041379309456107}
   - component: {fileID: 649976160565482525}
+  - component: {fileID: 4567847593272239273}
   m_Layer: 14
   m_Name: Boss01
   m_TagString: Untagged
@@ -291,6 +292,24 @@ MonoBehaviour:
   riseTime: 0.25
   sloshMultiplier: 2.5
   sloshDuration: 0.6
+--- !u!114 &4567847593272239273
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8736492374263952095}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab018a4dd1f0e67438d55286b565d59f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossAttacks
+  body: {fileID: 1529109525791007759}
+  telegraphStyle: {fileID: 11400000, guid: d01088762a13c514bbf2216ea61e8e57, type: 2}
+  jumpHeight: 1.2
+  leanAngle: 20
+  trembleAmount: 0.12
+  landSquash: {fileID: 11400000, guid: c386f41e12674294580f16af6f4dffe2, type: 2}
 --- !u!1001 &1347355285690057700
 PrefabInstance:
   m_ObjectHideFlags: 0

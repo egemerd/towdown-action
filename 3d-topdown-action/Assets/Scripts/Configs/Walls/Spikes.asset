@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5e830f690a9c52469bcdda1c64376b1, type: 3}
+  m_Name: Spikes
+  m_EditorClassIdentifier: Assembly-CSharp::WallUpgradeSO
+  displayName: Diken
+  description: "\xC7arpan d\xFC\u015Fmana saplan\u0131r ve 4 Kanama b\u0131rak\u0131r."
+  bounce: {fileID: 11400000, guid: a3d3e790ccc5a6e4e98eddb4935e3bfb, type: 2}
+  effects:
+  - {fileID: 11400000, guid: e4d7e0ea25b532246bb69d91cb7e03ab, type: 2}
+  - {fileID: 11400000, guid: ed5ad09833a31a54685e04ecd14fb675, type: 2}
+  minImpactSpeed: 3
+  comboBonus: 0.25
+  piece: {fileID: 4714620974467528667, guid: 93eff4b724391774798c7b4828172aa9, type: 3}
+  pieceSpacing: 0.6
+  hideRope: 0
+  pickupModel: {fileID: 468604594400922424, guid: 89ecefda65929d542a26b1372a47b43a, type: 3}

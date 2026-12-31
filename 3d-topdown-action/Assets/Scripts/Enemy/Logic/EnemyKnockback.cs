@@ -27,6 +27,7 @@ public class EnemyKnockback : MonoBehaviour, IKnockable
     private Coroutine knockbackRoutine;
     private Vector3 currentVelocity;
     private bool pendingResume;
+    private int wallsHit; // bu savrulmada
 
     // Public state
     /// <summary>Duvardaki kısa impact pause dahil, savrulma bitene kadar true.</summary>
@@ -73,6 +74,7 @@ public class EnemyKnockback : MonoBehaviour, IKnockable
         // Anlık velocity impulse
         currentVelocity = direction * initialSpeed;
         pendingResume = false;
+        wallsHit = 0;
         IsKnockedBack = true;
         state.TryEnter(CharacterState.KnockedBack);
 
@@ -170,11 +172,11 @@ public class EnemyKnockback : MonoBehaviour, IKnockable
     {
         pendingResume = false; // temiz slate — duvarın bounce claim etmesini bekliyoruz
 
-        var context = new WallHitContext(contact.point, contact.normal, currentVelocity, gameObject);
+        contact.collider.TryGetComponent<Wall>(out var wall);
+        var context = new WallHitContext(contact.point, contact.normal, currentVelocity, gameObject, wall, wallsHit++);
         OnWallHit?.Invoke(context);
 
-        if (contact.collider.TryGetComponent<Wall>(out var wall))
-            wall.HandleImpact(context);
+        if (wall != null) wall.HandleImpact(context);
 
         // Claim edildiyse enemy, ResumeKnockback gelene kadar duvarda bekler (impact pause).
         if (!pendingResume) EndKnockback();

@@ -41,6 +41,7 @@ public class EnemyCore : MonoBehaviour
     private void HandleDamageTaken(HitInfo info)
     {
         if (info.instigator != null) lastInstigator = info.instigator;
+        if (info.isTick) return; // kanama her tikinde oyunu dondurmasın
 
         // 1. Knockback uygula
         float knockbackForce = info.knockbackForce * stats.Evaluate(StatType.KnockbackTaken, 1f);

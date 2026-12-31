@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 768fe0346cc474b47b61d83f95e1e3aa, type: 3}
+  m_Name: EnemyTelegraph
+  m_EditorClassIdentifier: Assembly-CSharp::TelegraphStyleSO
+  material: {fileID: 2100000, guid: 1c76e7b29875a1b49bbee24c07936d5a, type: 2}
+  groundLayers:
+    serializedVersion: 2
+    m_Bits: 1
+  outlineColor: {r: 1, g: 0, b: 0, a: 1}
+  areaColor: {r: 1, g: 0, b: 0, a: 0.22}
+  fillColor: {r: 1, g: 0, b: 0, a: 0.6}
+  flashColor: {r: 1, g: 1, b: 1, a: 1}
+  outlineWidth: 0.07
+  chevronSpacing: 1.1
+  chevronSpeed: 4
+  appearDuration: 0.1
+  lockFlashDuration: 0.14
+  strikeFlashDuration: 0.16
+  cancelDuration: 0.1

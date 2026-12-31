@@ -44,8 +44,9 @@ public abstract class SquashDeformer : MonoBehaviour
 
     /// <summary>
     /// Squash tetikler. direction world-space. configOverride null ise defaultConfig kullanılır.
+    /// duration 0'dan büyükse config'teki sürenin yerine geçer.
     /// </summary>
-    public void TriggerSquash(Vector3 direction, EnemySquashConfigSO configOverride = null)
+    public void TriggerSquash(Vector3 direction, EnemySquashConfigSO configOverride = null, float duration = 0f)
     {
         var activeConfig = configOverride != null ? configOverride : defaultConfig;
         if (activeConfig == null || squashRoot == null) return;
@@ -59,10 +60,10 @@ public abstract class SquashDeformer : MonoBehaviour
             squashRoot.localRotation = originalLocalRotation;
         }
 
-        squashRoutine = StartCoroutine(SquashRoutine(direction, activeConfig));
+        squashRoutine = StartCoroutine(SquashRoutine(direction, activeConfig, duration > 0f ? duration : activeConfig.duration));
     }
 
-    private IEnumerator SquashRoutine(Vector3 direction, EnemySquashConfigSO cfg)
+    private IEnumerator SquashRoutine(Vector3 direction, EnemySquashConfigSO cfg, float duration)
     {
         OnSquashStarted?.Invoke();
 
@@ -87,10 +88,10 @@ public abstract class SquashDeformer : MonoBehaviour
         );
 
         float elapsed = 0f;
-        while (elapsed < cfg.duration)
+        while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            float amount = cfg.squashCurve.Evaluate(Mathf.Clamp01(elapsed / cfg.duration));
+            float amount = cfg.squashCurve.Evaluate(Mathf.Clamp01(elapsed / duration));
 
             // LerpUnclamped — curve overshoot ederse (negatif veya >1) scale de overshoot etsin
             squashRoot.localScale = Vector3.LerpUnclamped(originalLocalScale, squashedScale, amount);

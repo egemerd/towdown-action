@@ -8,8 +8,12 @@ using UnityEngine;
 [RequireComponent(typeof(EnemyKnockback))]
 public class EnemyBounce : MonoBehaviour, IBounceable
 {
+    // Bedava sektiren duvarlar karşı karşıya gelirse düşman sonsuza kadar sekmesin
+    private const int TotalLimit = 12;
+
     private EnemyKnockback knockback;
     private int bounceCount;
+    private int totalBounces;
     private Coroutine bounceRoutine;
 
     public event Action<Vector3, Vector3> OnBounced; // (hitPoint, yeni velocity)
@@ -40,6 +44,7 @@ public class EnemyBounce : MonoBehaviour, IBounceable
     private void HandleNewKnockback(Vector3 _)
     {
         bounceCount = 0;
+        totalBounces = 0;
         CancelPendingBounce(); // yeni vuruş, bekleyen sekmeyi geçersiz kılar
     }
 
@@ -55,7 +60,8 @@ public class EnemyBounce : MonoBehaviour, IBounceable
         if (!isActiveAndEnabled) return;
 
         // Limit checks — bunlar için CLAIM YAPMIYORUZ, knockback normal şekilde bitmesine izin veriyoruz
-        if (bounceCount >= config.maxBounces || hit.incomingVelocity.magnitude < config.minVelocityToBounce)
+        bool outOfBounces = totalBounces >= TotalLimit || (!config.freeBounce && bounceCount >= config.maxBounces);
+        if (outOfBounces || hit.Speed < config.minVelocityToBounce)
         {
             OnBounceLimitReached?.Invoke();
             return;
@@ -81,7 +87,8 @@ public class EnemyBounce : MonoBehaviour, IBounceable
         float finalSpeed = config.bounceSpeed * Mathf.Pow(config.energyRetention, bounceCount);
         Vector3 finalVelocity = blendedDirection.normalized * finalSpeed;
 
-        bounceCount++;
+        if (!config.freeBounce) bounceCount++;
+        totalBounces++;
 
         // Impact pause + resume
         CancelPendingBounce();

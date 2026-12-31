@@ -17,24 +17,18 @@ MonoBehaviour:
     count: 3
     pattern: {fileID: 11400000, guid: 80fc562711b4d524eabf00796350b301, type: 2}
     startDelay: 0
-    interval: 0.3
-  - prefab: {fileID: 4657268873758053898, guid: e721390dcf94a8a4398955a4af6b51fb, type: 3}
-    count: 3
-    pattern: {fileID: 11400000, guid: 99af54fe637de4e42a469ef973127e33, type: 2}
-    startDelay: 1.5
-    interval: 0.5
+    interval: 0.4
   - prefab: {fileID: 4436744294264092324, guid: ab184d4995bf1454a8ef8912fbe79b50, type: 3}
-    count: 5
+    count: 4
     pattern: {fileID: 11400000, guid: 42ce926f1127ead4b97fa8b9e7537bf3, type: 2}
-    startDelay: 5
+    startDelay: 2
     interval: 0.2
-  enemyModifiers:
-  - stat: 0
-    op: 2
-    value: 0.5
-  - stat: 1
-    op: 2
-    value: 1.6
-  endWhenRemaining: 0
+  - prefab: {fileID: 4657268873758053898, guid: e721390dcf94a8a4398955a4af6b51fb, type: 3}
+    count: 1
+    pattern: {fileID: 11400000, guid: 99af54fe637de4e42a469ef973127e33, type: 2}
+    startDelay: 5
+    interval: 0
+  enemyModifiers: []
+  endWhenRemaining: 1
   maxDuration: 0
-  restAfter: 0
+  restAfter: 1.5

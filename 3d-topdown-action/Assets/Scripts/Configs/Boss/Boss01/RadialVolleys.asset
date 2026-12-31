@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1034936693b2d144b94d684bcecf1e8, type: 3}
+  m_Name: RadialVolleys
+  m_EditorClassIdentifier: Assembly-CSharp::BossStrikeAttackSO
+  recovery: 0.8
+  windup: 2
+  strikes:
+  - name: "\xC7ember 1"
+    startTime: 0
+    area:
+      shape: 3
+      size: 14
+      innerSize: 0
+      angle: 0
+      width: 0.6
+    anchor: 0
+    scatter: 0
+    count: 10
+    interval: 0
+    spread: 360
+    angle: 0
+    keepAim: 0
+    aimDuration: 0.5
+    lockDuration: 0.45
+    damage: 15
+    projectile: {fileID: -1944354540994913164, guid: 45693eb11a622384dae2dc0e3e6edafe, type: 3}
+  - name: "\xC7ember 2"
+    startTime: 0.95
+    area:
+      shape: 3
+      size: 14
+      innerSize: 0
+      angle: 0
+      width: 0.6
+    anchor: 0
+    scatter: 0
+    count: 10
+    interval: 0
+    spread: 360
+    angle: 18
+    keepAim: 1
+    aimDuration: 0.25
+    lockDuration: 0.45
+    damage: 15
+    projectile: {fileID: -1944354540994913164, guid: 45693eb11a622384dae2dc0e3e6edafe, type: 3}
+  - name: "\xC7ember 3"
+    startTime: 1.65
+    area:
+      shape: 3
+      size: 14
+      innerSize: 0
+      angle: 0
+      width: 0.6
+    anchor: 0
+    scatter: 0
+    count: 10
+    interval: 0
+    spread: 360
+    angle: 0
+    keepAim: 1
+    aimDuration: 0.25
+    lockDuration: 0.45
+    damage: 15
+    projectile: {fileID: -1944354540994913164, guid: 45693eb11a622384dae2dc0e3e6edafe, type: 3}
+  landVfx: {fileID: 11400000, guid: 4f200a2c17748784984030b70267b66f, type: 2}
+  landShake: {fileID: 11400000, guid: 63d69fa8c29acc84a8fdf885e2f9221a, type: 2}

@@ -14,6 +14,9 @@ public class CameraShaker : MonoBehaviour
     [Tooltip("Shake uygulanacak transform. Boşsa targetCamera'nın transform'u kullanılır.")]
     [SerializeField] private Transform shakeTransform;
 
+    /// <summary>Sahnedeki kamera. Duvar patlaması ve boss vuruşu gibi, kameraya referansı olmayanlar için.</summary>
+    public static CameraShaker Current { get; private set; }
+
     // Cached original values
     private Vector3 originalLocalPosition;
     private Quaternion originalLocalRotation;
@@ -34,6 +37,13 @@ public class CameraShaker : MonoBehaviour
     private CameraShakeProfileSO activeProfile;
     private float directionMultiplier = 1f;
     private float shakeIntensity = 1f;
+
+    private void OnEnable() => Current = this;
+
+    private void OnDisable()
+    {
+        if (Current == this) Current = null;
+    }
 
     private void Awake()
     {

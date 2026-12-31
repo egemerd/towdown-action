@@ -442,7 +442,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDashAttack
   config: {fileID: 11400000, guid: 09c2d937e6a129641b1c57b929c024ab, type: 2}
-  enemyRenderer: {fileID: 5917415725281908732}
   shakeRoot: {fileID: 3134317870249793246}
 --- !u!114 &3195450660265833078
 MonoBehaviour:

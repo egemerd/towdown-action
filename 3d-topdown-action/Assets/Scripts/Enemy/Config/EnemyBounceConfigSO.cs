@@ -28,6 +28,9 @@ public class EnemyBounceConfigSO : ScriptableObject
     [Range(0, 10)]
     public int maxBounces = 3;
 
+    [Tooltip("Bu sekme yukarıdaki haktan düşmez: düşman arenada daha uzun süre seker.")]
+    public bool freeBounce;
+
     [Tooltip("Bu incoming hızın altında bounce yerine direkt durur. " +
              "Yavaş çarpışmalarda tam bounceSpeed uygulamak awkward hisseder.")]
     [Range(0f, 5f)]

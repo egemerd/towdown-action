@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5e830f690a9c52469bcdda1c64376b1, type: 3}
+  m_Name: Bomb
+  m_EditorClassIdentifier: Assembly-CSharp::WallUpgradeSO
+  displayName: Bomba
+  description: "Patlar ve \xE7evredeki herkese vurur. \xC7arpan d\xFC\u015Fmandaki
+    Kanamay\u0131 harcar, her stack patlamay\u0131 b\xFCy\xFCt\xFCr."
+  bounce: {fileID: 11400000, guid: a3d3e790ccc5a6e4e98eddb4935e3bfb, type: 2}
+  effects:
+  - {fileID: 11400000, guid: 49eae2b9926fa40429ad57ce810fa7bf, type: 2}
+  minImpactSpeed: 3
+  comboBonus: 0.25
+  piece: {fileID: 1527127891502933177, guid: 691a7c7a7005adc44822be9fe89b679f, type: 3}
+  pieceSpacing: 0.84
+  hideRope: 0
+  pickupModel: {fileID: 1692141360271039195, guid: 6dc89ab1ae319184b9137fa261468857, type: 3}
