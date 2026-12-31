@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a793aa75a0ad7e44a1735e51aeddb23, type: 3}
+  m_Name: Wave04
+  m_EditorClassIdentifier: Assembly-CSharp::WaveSO
+  groups:
+  - prefab: {fileID: 4657268873758053898, guid: e721390dcf94a8a4398955a4af6b51fb, type: 3}
+    count: 3
+    pattern: {fileID: 11400000, guid: 99af54fe637de4e42a469ef973127e33, type: 2}
+    startDelay: 0
+    interval: 0.5
+  - prefab: {fileID: 4436744294264092324, guid: ab184d4995bf1454a8ef8912fbe79b50, type: 3}
+    count: 2
+    pattern: {fileID: 11400000, guid: 80fc562711b4d524eabf00796350b301, type: 2}
+    startDelay: 2
+    interval: 0.5
+  enemyModifiers:
+  - stat: 0
+    op: 2
+    value: 0.4
+  - stat: 1
+    op: 2
+    value: 1.4
+  endWhenRemaining: 1
+  maxDuration: 0
+  restAfter: 1

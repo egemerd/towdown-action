@@ -2,6 +2,7 @@
 
 /// <summary>
 /// Chain adımını oyuncunun kafasının üstünde Romen rakamıyla gösterir (I, II, III...).
+/// Finisher'ın kendi rakamı yoktur, sayacı harcar: son rakam bir kez daha büyür ve kaybolur.
 /// Yalnızca AttackChainTracker'ı dinler; saldırı sistemi bu component'i bilmez.
 /// </summary>
 [RequireComponent(typeof(AttackChainTracker))]
@@ -12,7 +13,7 @@ public class PlayerChainNumeral : MonoBehaviour
     [Header("Görünüm")]
     [SerializeField] private Color color = Color.white;
     [Tooltip("Rakamın dünya birimiyle yüksekliği.")]
-    [SerializeField, Min(0.05f)] private float size = 0.9f;
+    [SerializeField, Min(0.05f)] private float size = 0.585f;
     [Tooltip("Çizgi kalınlığı (yüksekliğe oranla).")]
     [SerializeField, Range(0.05f, 0.35f)] private float thickness = 0.19f;
     [Tooltip("Beyaz duvar ve düşmanların önünde de okunması için ince kenar. 0 = kenar yok.")]
@@ -29,8 +30,10 @@ public class PlayerChainNumeral : MonoBehaviour
     [Tooltip("Rakam bu kat büyük belirip normal boyuna iner.")]
     [SerializeField, Min(1f)] private float popScale = 1.7f;
     [SerializeField, Min(0f)] private float popDuration = 0.14f;
-    [Tooltip("Son adımda (finisher) rakamın boyut çarpanı.")]
+    [Tooltip("Finisher vurunca rakamın boyut çarpanı.")]
     [SerializeField, Min(0.1f)] private float finisherScale = 1.35f;
+    [Tooltip("Finisher'daki büyümeden sonra rakamın kaybolmadan beklediği süre.")]
+    [SerializeField, Min(0f)] private float finisherHold = 0.12f;
     [Tooltip("Chain bitince yassılıp kaybolma süresi.")]
     [SerializeField, Min(0f)] private float hideDuration = 0.1f;
 
@@ -42,6 +45,7 @@ public class PlayerChainNumeral : MonoBehaviour
 
     private int number; // 0 = gizli
     private float stepScale;
+    private bool spent;  // finisher sayacı harcadı
     private bool hiding;
     private float elapsed;
 
@@ -87,8 +91,9 @@ public class PlayerChainNumeral : MonoBehaviour
     {
         if (material == null) return;
 
-        number = chainIndex;
-        stepScale = chainTracker.IsFinisher ? finisherScale : 1f;
+        spent = chainTracker.IsFinisher;
+        number = spent ? chainIndex - 1 : chainIndex;
+        stepScale = spent ? finisherScale : 1f;
         hiding = false;
         elapsed = 0f;
         RebuildMesh();
@@ -115,6 +120,8 @@ public class PlayerChainNumeral : MonoBehaviour
         if (number == 0) return;
 
         elapsed += Time.unscaledDeltaTime; // hitstop sırasında da oynasın
+        if (spent && elapsed >= popDuration + finisherHold) Hide();
+
         if (hiding && elapsed >= hideDuration)
             HideNow();
         else

@@ -2,7 +2,7 @@
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterStats), typeof(CharacterStateController))]
-public class EnemyHealth : MonoBehaviour, IDamageable
+public class EnemyHealth : MonoBehaviour, IDamageable, IHealthSource
 {
     [Tooltip("Taban can. Elite için CharacterStats'a MaxHealth modifier'ı ekle.")]
     [SerializeField] private float maxHealth = 100f;
@@ -34,6 +34,22 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         if (stat == StatType.MaxHealth) pool.SetMax(stats.Evaluate(StatType.MaxHealth, maxHealth));
     }
 
+    /// <summary>Taban canı dışarıdan verir ve canı doldurur. Canı bir veri asset'inden gelenler için (boss).</summary>
+    public void SetBaseMaxHealth(float value)
+    {
+        maxHealth = value;
+        if (pool != null) pool = new HealthPool(stats.Evaluate(StatType.MaxHealth, maxHealth)); // null ise Awake kuracak
+    }
+
+    /// <summary>Statlara bakmadan öldürür. Level bittiğinde kalan düşmanlar için.</summary>
+    public void Kill()
+    {
+        if (!IsAlive || deathHandled) return;
+
+        pool.Damage(pool.Current);
+        Die();
+    }
+
     public void TakeDamage(HitInfo info)
     {
         if (!IsAlive) return;
@@ -47,10 +63,14 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         // Yukarıdaki event'ler bu enemy'ye tekrar hasar vermiş olabilir (duvar hasarı, on-hit efekti).
         // Ölüm yine de bir kez işlenir.
         if (IsAlive || deathHandled) return;
-        deathHandled = true;
+        Die();
+        if (info.instigator != null) info.instigator.RaiseKill(this, info);
+    }
 
+    private void Die()
+    {
+        deathHandled = true;
         state.TryEnter(CharacterState.Dead);
         OnDied?.Invoke();
-        if (info.instigator != null) info.instigator.RaiseKill(this, info);
     }
 }

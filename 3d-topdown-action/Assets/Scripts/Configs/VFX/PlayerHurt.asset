@@ -18,8 +18,8 @@ MonoBehaviour:
   rows: 3
   duration: 0.3
   ignoreTimeScale: 1
-  size: 3.6
-  sizeVariation: 0.1
+  size: 1.6
+  sizeVariation: 0.142
   orientation: 0
   alignToDirection: 0
   angleVariation: 8

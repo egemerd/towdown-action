@@ -14,9 +14,10 @@ public enum CharacterState
     Dashing = 3,
 
     // Dışarıdan zorlanan durumlar
-    KnockedBack = 4,
-    Stunned = 5,
-    Dead = 6,
+    Spawning = 4, // sahneye giriyor, henüz oyunda değil
+    KnockedBack = 5,
+    Stunned = 6,
+    Dead = 7,
 }
 
 /// <summary>
@@ -79,5 +80,5 @@ public class CharacterStateController : MonoBehaviour
         OnStateChanged?.Invoke(previous, next);
     }
 
-    private static bool IsForced(CharacterState state) => state >= CharacterState.KnockedBack;
+    private static bool IsForced(CharacterState state) => state >= CharacterState.Spawning;
 }

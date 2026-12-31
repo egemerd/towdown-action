@@ -415,7 +415,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AttackChainTracker
   chainResetTime: 2
   multiplierProfile: {fileID: 11400000, guid: 5ff9ed68acfd6024eac6cbf5008e58e1, type: 2}
-  maxChainIndex: 3
+  maxChainIndex: 4
   currentChainIndex: 0
   chainIndexTimer: 0
   chainActive: 0
@@ -549,7 +549,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerChainNumeral
   material: {fileID: 2100000, guid: c9a25b0dd2034623b51021a1c11adf0c, type: 2}
   color: {r: 1, g: 1, b: 1, a: 1}
-  size: 0.9
+  size: 0.585
   thickness: 0.19
   outline: 0.07
   outlineColor: {r: 0, g: 0, b: 0, a: 1}
@@ -558,6 +558,7 @@ MonoBehaviour:
   popScale: 1.7
   popDuration: 0.14
   finisherScale: 1.35
+  finisherHold: 0.12
   hideDuration: 0.1
 --- !u!1 &5973918639509845809
 GameObject:

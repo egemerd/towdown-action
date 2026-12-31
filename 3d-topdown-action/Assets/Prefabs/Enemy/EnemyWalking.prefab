@@ -22,6 +22,8 @@ GameObject:
   - component: {fileID: 6671008113651138967}
   - component: {fileID: 986969009788494135}
   - component: {fileID: 3509566455780058}
+  - component: {fileID: 7559082169200733451}
+  - component: {fileID: 6204817350912447100}
   m_Layer: 14
   m_Name: EnemyWalking
   m_TagString: Untagged
@@ -80,6 +82,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyMovement
   moveSpeed: 2
   target: {fileID: 0}
+  stoppingDistance: 1.2
+  separationDistance: 1.3
 --- !u!114 &3113036941345038652
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -113,7 +117,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3716927711885150832}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 40087023286f0774d96306f7096c7326, type: 3}
   m_Name: 
@@ -230,6 +234,36 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterStateController
   current: 0
+--- !u!114 &7559082169200733451
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3716927711885150832}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0fff977f25ebe042969ed1c9f53f79c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyContactAttack
+  config: {fileID: 11400000, guid: 33d39021c05a71746b498f2d7b468304, type: 2}
+--- !u!114 &6204817350912447100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3716927711885150832}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ff31cf1c0f51f34da7503d900a453e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BloodFill
+  target: {fileID: 0}
+  hiddenBottom: 0
+  riseTime: 0.15
+  sloshMultiplier: 2.5
+  sloshDuration: 0.6
 --- !u!1 &4451383772528534885
 GameObject:
   m_ObjectHideFlags: 0

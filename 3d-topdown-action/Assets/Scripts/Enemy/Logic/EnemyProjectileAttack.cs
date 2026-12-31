@@ -48,6 +48,10 @@ public class EnemyProjectileAttack : MonoBehaviour
 
     private IEnumerator ProjectileAttackLoop()
     {
+        // Ateş süresi, düşman sahneye çıktıktan sonra saymaya başlar
+        yield return null;
+        while (state.Current == CharacterState.Spawning) yield return null;
+
         while (true)
         {
             float attackSpeed = Mathf.Max(0.1f, stats.Evaluate(StatType.AttackSpeed, 1f));

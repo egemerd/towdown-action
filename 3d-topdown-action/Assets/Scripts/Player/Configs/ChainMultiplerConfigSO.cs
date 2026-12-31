@@ -5,7 +5,8 @@
 /// Her array'in index'i chain step'ine karşılık gelir:
 ///   - Index 0 = 1. hit
 ///   - Index 1 = 2. hit
-///   - Index 2 = 3. hit (finisher, eğer maxChainIndex = 3 ise)
+///   - Index 2 = 3. hit
+///   - Index 3 = finisher (maxChainIndex = 4 ise)
 ///
 /// Array uzunluğu maxChainIndex kadar olmalı. Kısa kalırsa son değer kullanılır.
 /// </summary>
@@ -19,14 +20,14 @@ public class ChainMultiplierProfileSO : ScriptableObject
 
     [Header("— Damage —")]
     [Tooltip("Chain step'e göre damage çarpanı.")]
-    public float[] damageMultipliers = new float[] { 1f, 1f, 1.5f };
+    public float[] damageMultipliers = new float[] { 1f, 1f, 1f, 1.5f };
 
     [Header("— Hit Feel —")]
     [Tooltip("Chain step'e göre hitstop süresi çarpanı.")]
-    public float[] hitStopMultipliers = new float[] { 1f, 1f, 2f };
+    public float[] hitStopMultipliers = new float[] { 1f, 1f, 1f, 2f };
 
     [Tooltip("Chain step'e göre shake şiddeti çarpanı.")]
-    public float[] shakeMagnitudeMultipliers = new float[] { 1f, 1f, 1.5f };
+    public float[] shakeMagnitudeMultipliers = new float[] { 1f, 1f, 1f, 1.5f };
 
     private bool HasKnockbackConfigs => knockbackConfigs != null && knockbackConfigs.Length > 0;
 

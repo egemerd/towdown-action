@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0eb44ec45d922964f8daa0abec51f14f, type: 3}
+  m_Name: Level01
+  m_EditorClassIdentifier: Assembly-CSharp::BossLevelSO
+  waves:
+  - {fileID: 11400000, guid: 3a57d401f7ab3fd4d9b61050d2696d63, type: 2}
+  - {fileID: 11400000, guid: 4a95312c015b44a4ab751adadb9b96c5, type: 2}
+  - {fileID: 11400000, guid: 4d63a6f23ff08ab4db7a665a2cf92126, type: 2}
+  - {fileID: 11400000, guid: 4fa5902e9124d73418310a368f9b72a2, type: 2}
+  - {fileID: 11400000, guid: a96b52e59db378f46942d56b443b1fba, type: 2}
+  - {fileID: 11400000, guid: effef68ab0dff794192156c45ba5c4ba, type: 2}
+  firstWaveDelay: 2
+  emergence: {fileID: 11400000, guid: 696d3f797228ef74897c0b4f9d8901c3, type: 2}

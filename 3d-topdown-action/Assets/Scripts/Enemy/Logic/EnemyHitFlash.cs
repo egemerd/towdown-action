@@ -4,6 +4,7 @@ using UnityEngine;
 
 /// <summary>
 /// Enemy hit alınca material rengini kısa süre flash ettirir. EnemyCore tetikler.
+/// Component kapatılırsa flash olmaz (düşmanlarda kapalı, hasarı BloodFill gösterir).
 /// Projedeki toon shader'lar rengi _MainColor'da, URP shader'ları _BaseColor'da tutar; ikisi de desteklenir.
 /// </summary>
 public class EnemyHitFlash : MonoBehaviour
@@ -50,6 +51,15 @@ public class EnemyHitFlash : MonoBehaviour
             Debug.LogError("EnemyHitFlash: _MainColor veya _BaseColor kullanan renderer bulunamadı!", this);
     }
 
+    private void OnDisable()
+    {
+        if (flashRoutine == null) return;
+
+        StopCoroutine(flashRoutine);
+        flashRoutine = null;
+        SetBlend(Color.white, 1f); // flash ortasında kapandıysa renk takılı kalmasın
+    }
+
     private void AddTarget(Renderer r)
     {
         Material material = r.sharedMaterial;
@@ -73,6 +83,8 @@ public class EnemyHitFlash : MonoBehaviour
     /// </summary>
     public void Flash(HitFeedbackProfileSO profile = null)
     {
+        if (!isActiveAndEnabled) return;
+
         HitFeedbackProfileSO p = profile != null ? profile : defaultProfile;
         if (p == null) return;
 
@@ -104,6 +116,8 @@ public class EnemyHitFlash : MonoBehaviour
     {
         foreach (FlashTarget target in targets)
         {
+            if (target.renderer == null) continue;
+
             target.renderer.GetPropertyBlock(mpb);
             mpb.SetColor(target.colorProperty, Color.Lerp(flashColor, target.originalColor, t));
             target.renderer.SetPropertyBlock(mpb);

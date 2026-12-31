@@ -8,7 +8,7 @@ using UnityEngine;
 /// PlayerHealth onlar hakkında hiçbir şey bilmez (loose coupling).
 /// </summary>
 [RequireComponent(typeof(PlayerInvulnerability), typeof(CharacterStats), typeof(CharacterStateController))]
-public class PlayerHealth : MonoBehaviour, IDamageable
+public class PlayerHealth : MonoBehaviour, IDamageable, IHealthSource
 {
     [Header("Config")]
     [SerializeField] private PlayerHealthConfigSO config;

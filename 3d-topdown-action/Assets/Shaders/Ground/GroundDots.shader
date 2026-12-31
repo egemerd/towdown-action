@@ -15,6 +15,7 @@ Shader "Environment/Ground Dots"
 
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "GroundHoles.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
             half4 _BaseColor;
@@ -51,7 +52,7 @@ Shader "Environment/Ground Dots"
                 // Uzakta piksel altına inen noktalar titremesin diye soluklaşır
                 float mask = (1 - smoothstep(_DotRadius - aa, _DotRadius + aa, d)) * saturate(_DotRadius / aa);
                 mask *= step(0.5, i.normalWS.y); // yalnızca üst yüz
-                return lerp(_BaseColor, _DotColor, mask);
+                return ApplyGroundHoles(lerp(_BaseColor, _DotColor, mask), i.positionWS);
             }
             ENDHLSL
         }
@@ -65,7 +66,7 @@ Shader "Environment/Ground Dots"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            half frag(Varyings i) : SV_Target { return i.positionCS.z; }
+            half frag(Varyings i) : SV_Target { CutGroundHoles(i.positionWS); return i.positionCS.z; }
             ENDHLSL
         }
 
@@ -77,7 +78,7 @@ Shader "Environment/Ground Dots"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            half4 frag(Varyings i) : SV_Target { return half4(NormalizeNormalPerPixel(i.normalWS), 0); }
+            half4 frag(Varyings i) : SV_Target { CutGroundHoles(i.positionWS); return half4(NormalizeNormalPerPixel(i.normalWS), 0); }
             ENDHLSL
         }
     }

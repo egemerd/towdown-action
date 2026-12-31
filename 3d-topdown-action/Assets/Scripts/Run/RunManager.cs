@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Tek bir roguelite run'ı: tohum, upgrade teklifleri ve ölünce yeniden başlama.
+/// Tek bir roguelite run'ı: tohum, upgrade teklifleri, ölünce veya level bitince yeniden başlama.
 /// Oda sistemi veya upgrade seçim ekranı RollUpgrades + PlayerUpgrades.Add ile bağlanır.
 /// </summary>
 public class RunManager : MonoBehaviour
@@ -22,6 +22,13 @@ public class RunManager : MonoBehaviour
     [SerializeField] private bool restartOnDeath = true;
     [Tooltip("Ölümden sonra sahnenin yeniden yüklenmesine kadar geçen süre (gerçek saniye).")]
     [SerializeField, Min(0f)] private float restartDelay = 1.5f;
+
+    [Header("Level")]
+    [Tooltip("Boş bırakılabilir. Atanırsa boss ölünce run'a haber verir.")]
+    [SerializeField] private BossLevelDirector level;
+    [Tooltip("Boss öldükten sonra sahnenin yeniden yüklenmesine kadar geçen süre (gerçek saniye). " +
+             "İkinci level gelene kadar aynı level baştan başlar.")]
+    [SerializeField, Min(0f)] private float levelCompleteDelay = 4f;
 
     private System.Random rng;
 
@@ -42,11 +49,13 @@ public class RunManager : MonoBehaviour
             return;
         }
         player.Health.OnDied += HandlePlayerDied;
+        if (level != null) level.OnLevelCompleted += HandleLevelCompleted;
     }
 
     private void OnDestroy()
     {
         if (player != null) player.Health.OnDied -= HandlePlayerDied;
+        if (level != null) level.OnLevelCompleted -= HandleLevelCompleted;
     }
 
     /// <summary>Oyuncuya sunulacak seçenekler. Seçilen, player.Upgrades.Add ile verilir.</summary>
@@ -59,12 +68,15 @@ public class RunManager : MonoBehaviour
     private void HandlePlayerDied()
     {
         OnRunEnded?.Invoke();
-        if (restartOnDeath) StartCoroutine(RestartRoutine());
+        if (restartOnDeath) StartCoroutine(RestartRoutine(restartDelay));
     }
 
-    private IEnumerator RestartRoutine()
+    // Sonraki level geçişi veya upgrade seçim ekranı buraya bağlanacak
+    private void HandleLevelCompleted() => StartCoroutine(RestartRoutine(levelCompleteDelay));
+
+    private IEnumerator RestartRoutine(float delay)
     {
-        yield return new WaitForSecondsRealtime(restartDelay);
+        yield return new WaitForSecondsRealtime(delay);
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 

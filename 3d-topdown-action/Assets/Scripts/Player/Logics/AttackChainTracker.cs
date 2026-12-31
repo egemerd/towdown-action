@@ -8,8 +8,9 @@ public class AttackChainTracker : MonoBehaviour
     [SerializeField] private float chainResetTime = 2f;
     [SerializeField] private ChainMultiplierProfileSO multiplierProfile;
 
-    [Tooltip("Chain'in son adımı (finisher). Bundan sonraki hit 1. adımdan başlar.")]
-    [SerializeField] private int maxChainIndex = 3;
+    [Tooltip("Chain'in son adımı (finisher). 4 = sayaç III'e kadar çıkar, III iken gelen isabet finisher olur. " +
+             "Bundan sonraki hit 1. adımdan başlar. ChainMultiplierProfile'daki eleman sayısıyla aynı olmalı.")]
+    [SerializeField] private int maxChainIndex = 4;
 
     [Header("Debug (runtime)")]
     [SerializeField] private int currentChainIndex = 0;
